@@ -1,0 +1,15 @@
+<!-- Game-feel layer. Sprites, cast and story load before the engine.
+     Paths start from the site root (Quarto's quarto:offset meta), so the same
+     include works on the title page and on pages inside levels/. -->
+<script>
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var base = meta ? meta.getAttribute("content") : "./";
+  ["sprites.js", "cast.js", "story.js", "answers.js", "answer.js", "game.js"].forEach(function (f) {
+    var s = document.createElement("script");
+    s.src = base + "game/" + f;
+    s.async = false;   // run in this order
+    document.body.appendChild(s);
+  });
+})();
+</script>

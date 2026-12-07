@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engine fixture</title>
+<link rel="stylesheet" href="../../game/game.css">
+</head>
+<body>
+<main>
+<div class="um-hud" data-level="1"></div>
+<div class="um-banner" data-level="1" id="banner"></div>
+<div class="um-banner" data-level="9" id="banner-none"></div>
+
+<div class="um-dialogue" data-speaker="linda" data-mood="skeptical" id="d1">
+<p>First line.</p>
+<p><span class="um-mood" data-mood="approving"></span>Second line.</p>
+</div>
+
+<div class="um-dialogue" data-speaker="stranger" id="d2">
+<p>Unknown speaker line.</p>
+</div>
+
+<h2 id="h-a">Step A</h2>
+
+<!-- A dialogue that ends with a question (as Pandoc renders the .um-ask div),
+     and a malformed one (two options) that falls back to a plain dialogue. -->
+<div class="um-dialogue" data-speaker="linda" id="dq">
+<p>The rate fell by half in one year.</p>
+<p>That is a big drop.</p>
+<div class="um-ask" data-id="l1-check-first">
+<p>Before we believe a drop that big, what would you check first?</p>
+<ul>
+<li><span class="um-opt" data-hint="Care rarely halves a rate in one year. Think about where the number came from: a script that joins two files.">Whether hospitals changed how they care for patients</span></li>
+<li><span class="um-opt is-answer" data-reply="Right. If fewer births found their hospital stay, fewer cases would show up, and the rate would fall on paper.">Whether the same share of births linked to a hospital stay both years</span></li>
+<li><span class="um-opt" data-hint="Fewer births would shrink both parts of the rate. Think about which part could fall on its own.">Whether there were fewer births in 2025</span></li>
+</ul>
+</div>
+</div>
+
+<div class="um-dialogue" data-speaker="robert" id="dq-bad">
+<p>Only one line here.</p>
+<div class="um-ask" data-id="bad-two-options">
+<p>A question with two options?</p>
+<ul>
+<li><span class="um-opt" data-hint="No.">Yes</span></li>
+<li><span class="um-opt is-answer" data-reply="Yes.">No</span></li>
+</ul>
+</div>
+</div>
+
+<div class="um-report" data-level="1" data-evidence="Answer was {answer}%" data-badge="Join Inspector">
+<p>What is the number?</p>
+<div class="um-where"><p>Run the Solution in Step 2. The answer is the <code>match</code> value.</p></div>
+</div>
+
+<div class="um-on-solve" data-level="1" id="scene">
+<div class="um-dialogue" data-speaker="robert" id="d3">
+<p>Your answer was <span class="um-answer"></span>.</p>
+</div>
+</div>
+
+<div class="um-title" id="title">
+<h1>THE UNMATCHED: An Atlantis Data Linkage Case</h1>
+<p>An R learning game about Title V maternal health data</p>
+</div>
+
+<div class="um-viewer" data-title="RECORD VIEWER · CASE FILE 01" data-circle="na.rm = TRUE" id="viewer">
+<div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1">linked <span class="sc">|&gt;</span></span>
+<span id="cb1-2">  <span class="fu">summarise</span>(<span class="at">match =</span> <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
+<p>Stay key <span class="um-mismatch">H05-1234</span> versus <span class="um-circle">MRN-H05-001234</span>.</p>
+</div>
+
+<div class="um-viewer" data-title="MISSING NEEDLE VIEWER" data-circle="not in this code" id="viewer2">
+<pre><code>x |&gt; head()</code></pre>
+</div>
+
+<div class="um-linkage" data-caption="Two birth records meet their hospital stays" id="linkage">
+<table>
+<thead><tr><th>Birth record</th><th>Hospital stay</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>PB24-001102 · MRN-H02-004410</td><td>ST24-0012345 · MRN-H02-004410</td><td>✓ Matched</td></tr>
+<tr><td>PB25-004127 · MRN-H05-001234</td><td>ST25-0031876 · <span class="um-mismatch">H05-1234</span></td><td>✗ No match</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="h-b">Step B</h2>
+
+<div class="um-board" id="board"></div>
+
+<!-- Mimics a quarto-live editor button: its onkeydown runs the click handler on any key -->
+<a class="btn btn-exercise-editor" role="button" tabindex="0" id="qlbtn">Show Solution</a>
+<script>
+window.qlClicks = 0;
+const ql = document.getElementById("qlbtn");
+ql.onclick = () => { window.qlClicks++; };
+ql.onkeydown = ql.onclick;
+</script>
+
+<!-- Plan 2 components. No h2 or report box here, so the section and report
+     tests above keep their counts. -->
+<p id="fill-anywhere">The rate was <span class="um-answer" data-level="1">?</span>%.</p>
+
+<div class="um-map" data-level="2" data-caption="Atlantis hospitals and birth center" id="map">
+<table>
+<thead><tr><th>ID</th><th>Hospital</th><th>Region</th></tr></thead>
+<tbody>
+<tr><td>H01</td><td>North Coast Regional Hospital</td><td>North Coast</td></tr>
+<tr><td>H02</td><td>Atlantis University Medical Center</td><td>Harbor</td></tr>
+<tr><td>H03</td><td>Bay Road General Hospital</td><td>Harbor</td></tr>
+<tr><td>BC1</td><td>Tidewater Birth Center</td><td>Harbor</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- Mimics a quarto-live exercise cell inside a bonus wrapper -->
+<div class="um-bonus" data-badge="Plot Twist" data-exercise="level2bonus" id="bonus">
+<div class="cell" data-exercise="level2bonus"><div class="exercise-cell" id="bonus-out"></div></div>
+</div>
+
+<div class="um-next" data-href="level-3.html" data-label="Level 3: Inspect the Keys" id="next"></div>
+
+<!-- Title-page level list and ending components -->
+<div class="um-levels" id="levels">
+<ol>
+<li><a href="level-1.html">Level 1: Recreate the Number</a></li>
+<li><a href="level-2.html">Level 2: Who Didn't Match?</a></li>
+</ol>
+</div>
+<div class="um-ending-status" id="ending-status"></div>
+<div class="um-ending-closed" id="closed"><p>Case closed.</p></div>
+
+<!-- Teaching pictures (as Pandoc renders them). No h2 here, and the pictures
+     are not Presenter stops, so the section tests above keep their counts.
+     The widths are made up for the fixture. -->
+<div class="um-flow" data-caption="Every birth, by what the linkage found. Sketch, not to scale." id="flow">
+<ul>
+<li><span class="um-flow-bar" data-smm="12" data-lost="10">2024</span> Nearly every birth linked to a stay.</li>
+<li><span class="um-flow-bar" data-smm="6" data-lost="50">2025</span> Many births found no stay.</li>
+</ul>
+<p><strong>The point:</strong> the striped births were not found.</p>
+</div>
+
+<!-- Inside a viewer, as on the level page: its colors are made for that screen -->
+<div class="um-viewer" data-title="KEY VIEWER" id="viewer3">
+<div class="um-keycompare" id="keycompare">
+<div class="um-kc-chars" data-label="Record number">
+<ul>
+<li>Birth registry: <span class="um-kc-value">MRN-H05-001234</span></li>
+<li>AHDS discharge: <span class="um-kc-value">H05-1234</span></li>
+</ul>
+</div>
+<div class="um-kc-parts" data-label="Date of birth">
+<ul>
+<li>Birth registry: <span class="um-kc-value" data-parts="year month day">1991-03-07</span> (year, month, day)</li>
+<li>AHDS discharge: <span class="um-kc-value" data-parts="month day year">03/07/1991</span> (month, day, year)</li>
+</ul>
+</div>
+<p><strong>The point:</strong> a join compares the text exactly.</p>
+</div>
+</div>
+
+<div class="um-fanout" data-caption="One birth, two stays" data-button="Keep delivery stays only" id="fanout">
+<table>
+<thead><tr><th>Birth</th><th>Stay</th><th>Counted as</th></tr></thead>
+<tbody>
+<tr><td>H05 · MRN-H05-017724 · birth on 2025-04-05</td><td>Delivery stay, admitted 2025-04-04</td><td>1 birth</td></tr>
+<tr><td>H05 · MRN-H05-017724 · birth on 2025-04-05</td><td>Antepartum stay, admitted 2025-03-10</td><td>the same birth again</td></tr>
+</tbody>
+</table>
+<p><strong>The point:</strong> a join keeps every match.</p>
+<div class="um-fanout-fixed">
+<p><strong>With delivery stays only:</strong> one row per birth.</p>
+</div>
+</div>
+
+<!-- Previous / next level row (as Pandoc renders the list of two links) -->
+<div class="um-prevnext" id="prevnext">
+<ul>
+<li>Previous: <a href="../index.html" class="um-pn-prev">Title page</a></li>
+<li>Next: <a href="level-2.html" class="um-pn-next">Level 2: Who Didn't Match?</a></li>
+</ul>
+</div>
+</main>
+<script>
+// "?page=ending" turns the HUD into the ending's (no data-level);
+// "?page=title" swaps it for the title page's menu-only bar.
+{
+  const which = new URLSearchParams(location.search).get("page");
+  const hud = document.querySelector(".um-hud");
+  if (which === "ending") hud.removeAttribute("data-level");
+  if (which === "title") {
+    const bar = document.createElement("div");
+    bar.className = "um-menubar";
+    hud.replaceWith(bar);
+  }
+}
+// "?level2" adds a Level 2 report box (test IDs H01,H03; not the real answer),
+// so the default page keeps exactly one report box.
+if (new URLSearchParams(location.search).has("level2")) {
+  const box = document.createElement("div");
+  box.className = "um-report";
+  box.setAttribute("data-level", "2");
+  box.setAttribute("data-evidence", "Broken at {answer}");
+  box.setAttribute("data-badge", "Leftover Hunter");
+  box.innerHTML = "<p>Which hospitals?</p>";
+  document.querySelector("main").appendChild(box);
+}
+window.UM_ANSWERS = {"1": {"salt": "test-salt:", "mode": "number", "decimals": 0,
+  "hash": "27f6f9800aad528985f39ec8600e01308e998f3f80252ecb2504fd7c4a75c187",
+  "wrong": {"c2e11e075fffc2b40322806861a2e8b35a9b3de41ea1e7688dfb2e3e1956985d": "Tailored."}},
+  // sha256("test-salt:H01,H03")
+  "2": {"salt": "test-salt:", "mode": "sorted-list",
+  "hash": "a4ccb15cd7cc29d5f57d9418868eca31edcb0250598c58209d7ec03ca40e64df", "wrong": {},
+  // sha256("test-salt:item:H01"), sha256("test-salt:item:H03"), sorted
+  "items": ["4f121ba6d626be8f61d8c8faf38e3d1b6a7aff6316c21b29fe95aea072e79203",
+            "76cdd1b295f5fe761b457eb0fdb0ee8023fd1740769ad786e071049d873d3f6a"]}};
+</script>
+<script src="../../game/sprites.js"></script>
+<script src="../../game/cast.js"></script>
+<script src="../../game/story.js"></script>
+<script src="../../game/answer.js"></script>
+<script src="../../game/game.js"></script>
+</body>
+</html>

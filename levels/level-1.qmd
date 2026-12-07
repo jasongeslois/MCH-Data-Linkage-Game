@@ -1,0 +1,362 @@
+---
+title: "Level 1: Recreate the Number"
+subtitle: "Reproduce the SMM rate in the draft release, then check the linkage behind it."
+engine: knitr
+webr:
+  packages:
+    - dplyr
+    - stringr
+resources:
+  - ../data/births.csv
+  - ../data/discharges.csv
+  - ../data/evidence/sarah_linkage.R
+---
+
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+
+```{webr}
+#| include: false
+  # Case files are copied into the browser's R session when the page loads.
+  # Look in the places quarto-live may put them, and explain plainly if the
+  # download failed.
+
+load_case_file <- function(name) {
+  paths <- c(file.path("..", "data", name), file.path("data", name), name)
+  found <- paths[file.exists(paths)]
+  if (length(found) == 0) {
+    stop("Case file not found: ", name,
+         ". Reload the page; if it keeps happening, tell the presenter.",
+         call. = FALSE)
+  }
+  read.csv(found[1], stringsAsFactors = FALSE, na.strings = "") |>
+    as_tibble()
+}
+```
+
+::: {.um-hud data-level="1"}
+:::
+
+::: {.um-banner data-level="1"}
+:::
+
+::: {.um-briefing}
+## Case briefing {.unnumbered}
+
+**What SMM is.** Severe maternal morbidity (SMM) means serious, unexpected
+complications of giving birth, such as heavy bleeding that needs a
+transfusion, or an emergency hysterectomy.
+
+**Where the count comes from.** Birth certificates don't record SMM
+reliably. So each birth record is matched to the mother's hospital
+discharge record, and the hospital's diagnosis and procedure codes show
+whether SMM happened. The rate is SMM per 10,000 hospital births.
+(Published SMM rates are usually per 10,000 delivery hospitalizations.
+Counting hospital births, as this game does, is close but not the same.)
+
+```{=html}
+<div class="um-linkpic" role="img" aria-label="A birth record is matched to the mother's hospital discharge record, on the hospital, the mother's MRN and her date of birth. The discharge record holds the diagnosis and procedure codes that show SMM.">
+  <div class="um-linkpic-box"><strong>Birth record</strong><span>hospital · mother's MRN and date of birth</span></div>
+  <div class="um-linkpic-link"><span>matched on the same three</span></div>
+  <div class="um-linkpic-box um-linkpic-stay"><strong>Discharge record</strong><span>diagnosis and procedure codes: SMM or not</span></div>
+</div>
+```
+
+**Why matching matters.** A birth that doesn't find its hospital record
+can't show SMM, so it counts as "no SMM." Fewer matches mean a lower rate
+on paper.
+
+**If you work with PRAMS:** it's the same idea as linking PRAMS responses
+back to the birth certificate. If the link fails, you lose what you know
+about that mother.
+
+::: {.callout-note .um-glossary collapse="true" icon="false"}
+## Terms used in this game
+
+- **linkage:** matching records about the same person across two data sets.
+- **discharge record:** the hospital's record of one stay, made when the patient leaves.
+- **ICD code:** a standard code (International Classification of Diseases) for a diagnosis or procedure.
+- **MRN:** medical record number, the ID a hospital gives each patient.
+- **`facility_id`:** the code for where a birth or stay happened (a hospital, a birth center or home).
+- **`stay_id`:** the ID of one hospital stay in the discharge file.
+- **match rate:** the share of hospital births that found their hospital stay.
+- **per 10,000:** a rate written as cases for every 10,000 hospital births.
+:::
+:::
+
+::: {.um-dialogue data-speaker="brian" data-mood="eager"}
+Have you seen this year's numbers? Severe maternal morbidity across Atlantis
+dropped by half from 2024 to 2025.
+
+I've already drafted the headline: **"SMM cut in half!"** It would be a great
+story to lead the needs assessment with.
+:::
+
+::: {.um-dialogue data-speaker="linda" data-mood="neutral"}
+Thanks, Brian. If it holds up, it's the best news this bureau has had in
+years.
+
+[]{.um-mood data-mood="skeptical"}The number came from Sarah Lee's
+linkage script. She wrote it before she moved to her new role, and it ran
+without trouble for years. We'll start there.
+
+::: {.um-ask data-id="l1-check-first"}
+Before we believe a drop that big, what would you check first?
+
+- [Whether hospitals changed how they care for patients]{.um-opt data-hint="Care rarely halves a rate in one year. Think about where the number came from: a script that joins two files."}
+- [Whether the same share of births linked to a hospital stay both years]{.um-opt .is-answer data-reply="Right. If fewer births found their hospital stay, fewer SMM cases would show up, and the rate would fall on paper."}
+- [Whether there were fewer births in 2025]{.um-opt data-hint="Fewer births would shrink both parts of the rate. Think about which part could fall on its own."}
+:::
+:::
+
+## Case file 01: the script {.unnumbered}
+
+::: {.um-viewer data-title="RECORD VIEWER · CASE FILE 01" data-circle="na.rm = TRUE"}
+```{r}
+#| eval: false
+#| file: ../data/evidence/sarah_linkage.R
+```
+
+Sarah wrote this when the two systems matched about 97 of every 100
+hospital births, year after year. With a rate that steady, skipping the
+check was a reasonable shortcut. The circled argument is worth a second
+look. Step 1 below runs the same steps, with a note on each one.
+:::
+
+## Look at the data {.unnumbered}
+
+Start with the two case files Sarah's script reads: one row per birth, and
+one row per hospital stay. Click **Run Code**, or press **Ctrl+Enter**
+(**Cmd+Enter** on a Mac) in the cell.
+
+::: {#look}
+```{webr}
+#| caption: "Look at the data: births and hospital stays"
+  # load_case_file(): read a case file from this page
+births <- load_case_file("births.csv")
+stays  <- load_case_file("discharges.csv")
+
+  # glimpse(): list each column, its type and first values
+glimpse(births)
+glimpse(stays)
+```
+
+Notice that every hospital stay has a `stay_id`, and that both tables hold
+the hospital (`facility_id`), the mother's MRN and her date of birth.
+:::
+
+## Step 1: Run the script {.unnumbered}
+
+This is Sarah's script, reading the same case files. Run it the same way.
+The rate is SMM per 10,000 hospital births.
+
+::: {#step1}
+```{webr}
+#| caption: "Step 1: Sarah's script"
+#| error: false
+births <- load_case_file("births.csv")
+stays  <- load_case_file("discharges.csv")
+
+  # |> passes the result on to the next line
+linked <- births |>
+    # filter(): keep rows that pass a test. ! means "not";
+    # %in% asks "is it in this set?" Leave out birth-center
+    # and home births, which have no hospital stay.
+  filter(!facility_id %in% c("BC1", "HOME")) |>
+    # mutate(): add a column. substr() takes the first four
+    # characters of the date; as.integer() makes it a number.
+  mutate(year = as.integer(substr(birth_date, 1, 4))) |>
+    # left_join(): keep every birth; attach its hospital
+    # stay where the keys match
+  left_join(stays, by = c("facility_id", "mother_mrn" = "mrn",
+                          "mother_dob"))
+
+linked |>
+    # group_by(): do the next step separately for each year
+  group_by(year) |>
+    # summarise(): one row per year. sum() adds up the SMM
+    # flags (na.rm = TRUE skips NA); n() counts the rows.
+  summarise(smm_per_10k = sum(smm_flag, na.rm = TRUE) / n() * 10000)
+```
+:::
+
+The script reproduces the number in the draft release. Now look at what
+the join actually did.
+
+## How a left join links records {.unnumbered}
+
+A left join keeps every birth. When the keys (hospital, mother's MRN and
+mother's date of birth) line up, the birth picks up its hospital stay. When they
+don't, the birth stays in the table and its hospital stay columns are
+empty (`NA`).
+
+::: {.um-linkage data-caption="Three births and the hospital stays the join looked for"}
+| Birth record | Hospital stay | Status |
+|---|---|---|
+| AB24-000003<br>MRN-H02-062375<br>DOB 1989-05-23 | ST24-0000005<br>MRN-H02-062375<br>DOB 1989-05-23 | ✓ Matched |
+| AB24-000008<br>MRN-H03-051433<br>DOB 1993-01-09 | ST24-0000015<br>MRN-H03-051433<br>DOB 1993-01-09 | ✓ Matched |
+| AB25-000098<br>MRN-H05-030852<br>DOB 1999-09-22 | ST25-0000082<br>[H05-30852]{.um-mismatch}<br>DOB [09/22/1999]{.um-mismatch} | ✗ No match |
+:::
+
+## Step 2: Check the match rate {.unnumbered}
+
+Fill in the blank with a column from the hospital stay, so the code gives
+the share of hospital births that found a stay, for each year. `linked` is
+already built for you.
+
+::: {#step2}
+```{webr}
+#| exercise: level1
+#| caption: "Step 2: Match rate by year"
+  # is.na(): TRUE where a value is missing (NA). The ! in
+  # front flips it: TRUE where the value is there.
+  # mean(): the share of TRUE values, from 0 to 1
+
+linked |>
+  group_by(year) |>
+  summarise(match = mean(!is.na(___)))
+```
+:::
+
+```{webr}
+#| exercise: level1
+#| setup: true
+births <- load_case_file("births.csv")
+stays  <- load_case_file("discharges.csv")
+linked <- births |>
+  filter(!facility_id %in% c("BC1", "HOME")) |>
+  mutate(year = as.integer(substr(birth_date, 1, 4))) |>
+  left_join(stays, by = c("facility_id", "mother_mrn" = "mrn",
+                          "mother_dob"))
+```
+
+```{webr}
+#| exercise: level1
+#| check: true
+code <- paste(.user_code, collapse = "\n")
+res <- .result
+  # Read linked from the setup environment, so reassigning it
+  # can't move the target.
+ref <- get("linked", envir = .envir_prep)
+expected <- ref |>
+  group_by(year) |>
+  summarise(match = mean(!is.na(stay_id))) |>
+  arrange(year)
+
+same <- function(a, b) {
+  isTRUE(all.equal(as.data.frame(arrange(a, year))[c("year", "match")],
+                   as.data.frame(b), check.attributes = FALSE))
+}
+
+  # A leftover ___ never gets here: quarto-live's parse check catches it first
+  # and asks the learner to fill in the blank.
+if (!is.data.frame(res) || nrow(res) != 2) {
+  list(correct = FALSE,
+       message = "Your result should be a table with two rows, one for each year. Keep the group_by(year) line.")
+} else if (!all(c("year", "match") %in% names(res))) {
+  list(correct = FALSE,
+       message = "Keep the column names year and match, so the table reads the same as the scaffold.")
+} else if (same(res, mutate(expected, match = 1 - match))) {
+  list(correct = FALSE,
+       message = "You've computed the share that didn't match. Check the ! in front of is.na().")
+} else if (!same(res, expected)) {
+  list(correct = FALSE,
+       message = "Not quite. The blank needs a column that is NA only when a birth found no hospital stay.")
+} else if (grepl("smm_flag", code, fixed = TRUE)) {
+  list(correct = TRUE,
+       message = "That works: smm_flag is also NA for unmatched rows. stay_id is the clearer flag, though, because every hospital stay has one.")
+} else {
+  list(correct = TRUE,
+       message = "Correct! That's the share of hospital births that found their hospital stay. Compare the two years.")
+}
+```
+
+::: {.solution exercise="level1"}
+::: {.callout-tip collapse="false"}
+## Solution
+
+```r
+linked |>
+  group_by(year) |>
+  summarise(match = mean(!is.na(stay_id)))
+```
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 1
+
+A birth with no stay still appears after a left join. What do its discharge
+columns look like?
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 2
+
+`is.na(stay_id)` flags it; `mean()` gives a proportion.
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 3
+
+```r
+linked |> group_by(year) |> summarise(match = mean(!is.na(___)))
+```
+:::
+
+The `match` column is a proportion: 0.25 would mean 25%.
+
+::: {.um-report data-level="1" data-evidence="2025 match rate fell to {answer}%" data-badge="Join Inspector"}
+What was the 2025 match rate, rounded to a whole percent?
+
+::: {.um-where}
+Run the Solution in Step 2. The answer is the `match` value in the 2025
+row, as a whole percent (0.25 would be 25).
+:::
+:::
+
+::: {.um-on-solve data-level="1"}
+::: {.um-dialogue data-speaker="linda" data-mood="approving"}
+The 2025 match rate, in percent: [?]{.um-answer data-level="1"}. A large share of
+hospital births have no hospital stay attached, and every one of them
+counts as "no SMM."
+
+Before we call it a real drop, we need to know why the linkage broke.
+That's next.
+:::
+
+::: {.um-dialogue data-speaker="brian" data-mood="gracious"}
+Understood. I'll hold the release. Better a late number than one we have to
+correct.
+:::
+
+::: {.um-flow data-caption="Every hospital birth, by what the linkage found. Sketch, not to scale."}
+- [2024]{.um-flow-bar data-smm="12" data-lost="10"} Nearly every birth
+  linked to a hospital stay. A small share of births had SMM found.
+- [2025]{.um-flow-bar data-smm="6" data-lost="50"} A large share of births
+  found no hospital stay and were counted as "no SMM." A smaller share of
+  births had SMM found than in 2024.
+
+**The point:** The births in the striped part weren't linked. The mothers
+didn't get healthier: their hospital stays weren't found, so any SMM they
+had was never counted, and no error said so.
+:::
+
+::: {.callout-note .um-lesson icon="false"}
+## Field lesson: Silent failures
+
+`na.rm = TRUE` hid the missing mothers. The join didn't stop with an error:
+it returned births with no hospital stay, and the sum counted them as zero.
+Always check match rates before you trust a linked number.
+:::
+
+::: {.um-next data-href="level-2.html" data-label="Level 2: Who Didn't Match?"}
+:::
+:::
+
+::: {.um-board}
+:::
+
+::: {.um-prevnext}
+- Previous: [Title page](../index.qmd){.um-pn-prev}
+- Next: [Level 2: Who Didn't Match?](level-2.qmd){.um-pn-next}
+:::

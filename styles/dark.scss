@@ -1,0 +1,37 @@
+/*-- scss:defaults --*/
+// Atlantis night palette. All text/background pairs meet WCAG AA (4.5:1+).
+// Ratios are WCAG relative luminance, measured against body-bg #141C2B.
+$body-bg:        #141c2b;
+$body-color:     #f4ebd9;   // cream      (14.4:1 on body-bg)
+$primary:        #5cc4b6;   // light teal (8.1:1)
+$secondary:      #e9b96b;   // light amber (9.4:1)
+$info:           #8cc4ec;   // (9.1:1)
+$success:        #5cc4b6;
+$warning:        #f0b64f;   // (9.4:1)
+$danger:         #f08a80;   // (7.0:1)
+$link-color:     $primary;
+$font-family-sans-serif: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+$web-font-path: "";   // bootswatch default imports Google Fonts; fonts are self-hosted instead
+$font-size-base: 1.05rem;
+$line-height-base: 1.6;
+
+/*-- scss:rules --*/
+// Atkinson Hyperlegible is self-hosted: @font-face lives in game/game.css.
+
+// Filled buttons (quarto-live's Run Code) sit on the light teal, so their
+// text is the dark page color (8.1:1), not white (2.1:1).
+.btn-primary {
+  --bs-btn-color: #{$body-bg};
+  --bs-btn-hover-color: #{$body-bg};
+  --bs-btn-active-color: #{$body-bg};
+  --bs-btn-disabled-color: #{$body-bg};
+}
+
+:focus-visible {
+  outline: 3px solid $warning !important;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

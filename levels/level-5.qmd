@@ -1,0 +1,579 @@
+---
+title: "Level 5: Report to the Director"
+subtitle: "Turn the repaired join into a function that checks itself, and correct the number."
+engine: knitr
+webr:
+  packages:
+    - dplyr
+    - stringr
+resources:
+  - ../data/births.csv
+  - ../data/discharges.csv
+---
+
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+
+```{webr}
+#| include: false
+  # Case files are copied into the browser's R session when the page loads.
+  # Look in the places quarto-live may put them, and explain plainly if the
+  # download failed.
+
+load_case_file <- function(name) {
+  paths <- c(file.path("..", "data", name), file.path("data", name), name)
+  found <- paths[file.exists(paths)]
+  if (length(found) == 0) {
+    stop("Case file not found: ", name,
+         ". Reload the page; if it keeps happening, tell the presenter.",
+         call. = FALSE)
+  }
+  read.csv(found[1], stringsAsFactors = FALSE, na.strings = "") |>
+    as_tibble()
+}
+
+  # Level 4's repairs, as functions.
+  # Rebuild a registry-style MRN ("MRN-H05-001234") from the migrated
+  # "simplified" form ("H05-1234"). Full MRNs pass through unchanged.
+
+repair_mrn <- function(x) {
+  if_else(
+    str_starts(x, "MRN-"),
+    x,
+    str_c("MRN-", str_extract(x, "H\\d{2}"), "-",
+          str_pad(str_extract(x, "\\d+$"), 6, pad = "0"))
+  )
+}
+
+  # Parse a DOB stored either as ISO or in the migrated format. Explicit
+  # formats return NA instead of guessing.
+repair_dob <- function(x, alt_format = "%m/%d/%Y") {
+  coalesce(as.Date(x, "%Y-%m-%d"), as.Date(x, alt_format))
+}
+
+delayedAssign("births", load_case_file("births.csv"))
+delayedAssign("stays", load_case_file("discharges.csv"))
+
+  # Step 1's exercise runs in its own space, so the briefing's table (shown
+  # after the report is solved) uses this copy of link_smm, built the same way
+  # as the exercise's answer.
+
+link_smm <- function(births, stays) {
+  linked <- births |>
+    filter(!facility_id %in% c("BC1", "HOME")) |>
+    mutate(year = as.integer(substr(birth_date, 1, 4)),
+           mother_dob = as.Date(mother_dob, "%Y-%m-%d")) |>
+    left_join(
+      stays |>
+        mutate(mrn = repair_mrn(mrn), dob = repair_dob(mother_dob)) |>
+        filter(stay_type == "delivery"),
+      by = c("facility_id", "mother_mrn" = "mrn", "mother_dob" = "dob"),
+      relationship = "one-to-one"
+    )
+  match_rate <- mean(!is.na(linked$stay_id))
+  stopifnot(match_rate > 0.9)
+  linked |>
+    group_by(year) |>
+    summarise(smm_per_10k = sum(smm_flag, na.rm = TRUE) / n() * 10000)
+}
+```
+
+::: {.um-hud data-level="5"}
+:::
+
+::: {.um-banner data-level="5"}
+:::
+
+::: {.um-sofar}
+**The story so far:** The draft release says SMM fell by half from 2024 to
+2025, but the drop came from the linkage: at four hospitals, a new
+discharge platform wrote the mother's MRN and date of birth a new way, so
+many 2025 births found no hospital stay and counted as "no SMM." Level 4
+repaired both keys and made the join check that each birth finds at most
+one stay.
+
+**What you're looking for now:** the corrected 2025 SMM rate per 10,000
+hospital births, from one function that runs the repaired linkage and
+stops if too few births find their stay.
+
+**New terms:**
+
+- **guard:** a line that checks the data before the code goes on, and
+  stops the run if the check fails.
+- **`stopifnot()`:** stops the code with an error when its condition isn't
+  `TRUE`.
+:::
+
+::: {.um-dialogue data-speaker="brian" data-mood="eager"}
+I'm drafting the release now. Can I have the number today?
+:::
+
+::: {.um-dialogue data-speaker="linda" data-mood="neutral"}
+Give me the real number and tell me how we prevent this.
+:::
+
+## Case file 05: the rate card {.unnumbered}
+
+::: {.um-viewer data-title="RECORD VIEWER · CASE FILE 05"}
+**2025 SMM per 10,000 hospital births**
+
+Draft (Sarah's script): 42.6 → Corrected: [?]{.um-answer data-level="5"}
+:::
+
+The draft number came from Sarah's script, joined on the raw keys. It hasn't
+been released. The corrected number is yours to fill in.
+
+## Look at the data {.unnumbered}
+
+Step 1 links the same two case files as every level before it: one row per
+birth, and one row per hospital stay. Click **Run Code**, or press
+**Ctrl+Enter** (**Cmd+Enter** on a Mac) in the cell.
+
+::: {#look}
+```{webr}
+#| caption: "Look at the data: births and hospital stays"
+  # load_case_file(): read a case file from this page
+births <- load_case_file("births.csv")
+stays  <- load_case_file("discharges.csv")
+
+  # glimpse(): list each column, its type and first values
+glimpse(births)
+glimpse(stays)
+```
+
+Notice that every hospital stay has a `stay_id`, a `stay_type` and an
+`smm_flag`, and that both tables hold the three keys: the hospital
+(`facility_id`), the mother's MRN and her date of birth.
+:::
+
+## Step 1: One function, with a guard {.unnumbered}
+
+Put the whole linkage in one function, `link_smm()`, so it can run the same
+way every year. `repair_dob()` and `repair_mrn()` are Level 4's repairs,
+ready to use: `repair_dob()` reads both date formats, and `repair_mrn()`
+rebuilds the record numbers.
+
+The function adds one new line, a guard: `stopifnot()` stops the code with
+an error when its condition isn't true. Here it stops the run when too few
+births found a stay, before any rate is computed.
+
+`na.rm = TRUE` stays in the rate. A few births still have no stay (a typo
+in a record number, a stay that never reached the discharge system, a
+delivery not submitted yet), so `smm_flag` is `NA` for them. The guard
+makes sure that "few" stays few. Those births count as having no SMM, so
+both years' rates may read slightly low. The unlinked share is similar in
+2024 and 2025, so the comparison between the years still holds.
+
+Fill in the two blanks: the stay type to keep, and the lowest match rate
+you'll accept, as a proportion.
+
+::: {#step1}
+```{webr}
+#| exercise: level5
+#| caption: "Step 1: The corrected SMM rate by year"
+  # function(): save the steps below under one name,
+  # link_smm, so they run the same way every year
+link_smm <- function(births, stays) {
+    # |> passes the result on to the next line
+  linked <- births |>
+      # filter(): keep rows that pass a test. Leave out
+      # birth-center and home births, which have no hospital stay.
+      # c(): combine values into one set; ! means "not";
+      # %in% asks "is it in this set?"
+    filter(!facility_id %in% c("BC1", "HOME")) |>
+      # mutate(): add a column, or change one
+      # substr(): take the first 4 characters of the date
+      # as.integer(): make them a number
+      # as.Date(): read text as a date, in the layout given
+    mutate(year = as.integer(substr(birth_date, 1, 4)),
+           mother_dob = as.Date(mother_dob, "%Y-%m-%d")) |>
+      # left_join(): keep every birth; attach its hospital stay
+      # where the keys match. repair_mrn(), repair_dob(): Level 4's
+      # repairs, ready to use. Then keep one kind of stay.
+    left_join(
+      stays |>
+        mutate(mrn = repair_mrn(mrn), dob = repair_dob(mother_dob)) |>
+        filter(stay_type == "___"),
+      by = c("facility_id", "mother_mrn" = "mrn", "mother_dob" = "dob"),
+      relationship = "one-to-one"
+    )
+    # mean(): the share of TRUE values, from 0 to 1
+    # is.na(): TRUE where a value is missing (NA);
+    # the ! in front flips it
+
+  match_rate <- mean(!is.na(linked$stay_id))
+    # stopifnot(): stop with an error unless this is TRUE
+  stopifnot(match_rate > ___)
+    # group_by(): do the next step separately for each year
+    # summarise(): one row per year
+    # sum(): add up the SMM flags (na.rm = TRUE skips NA)
+    # n(): count the rows
+
+  linked |>
+    group_by(year) |>
+    summarise(smm_per_10k = sum(smm_flag, na.rm = TRUE) / n() * 10000)
+}
+link_smm(births, stays)
+```
+:::
+
+```{webr}
+#| exercise: level5
+#| setup: true
+births <- load_case_file("births.csv")
+stays <- load_case_file("discharges.csv")
+```
+
+```{webr}
+#| exercise: level5
+#| check: true
+code <- paste(.user_code, collapse = "\n")
+res <- .result
+  # The learner's own function only: the page's copy (used by the
+  # briefing's table) must not be able to stand in for it.
+fn <- get0("link_smm", envir = .envir_result, inherits = FALSE)
+  # Read the tables from the setup environment, so reassigning them
+  # can't move the target.
+ref_births <- get("births", envir = .envir_prep)
+ref_stays <- get("stays", envir = .envir_prep)
+ref_linked <- ref_births |>
+  filter(!facility_id %in% c("BC1", "HOME")) |>
+  mutate(year = as.integer(substr(birth_date, 1, 4)),
+         mother_dob = as.Date(mother_dob, "%Y-%m-%d")) |>
+  left_join(
+    ref_stays |>
+      mutate(mrn = repair_mrn(mrn), dob = repair_dob(mother_dob)) |>
+      filter(stay_type == "delivery"),
+    by = c("facility_id", "mother_mrn" = "mrn", "mother_dob" = "dob"),
+    relationship = "one-to-one"
+  )
+ref_rate <- mean(!is.na(ref_linked$stay_id))
+expected <- ref_linked |>
+  group_by(year) |>
+  summarise(smm_per_10k = sum(smm_flag, na.rm = TRUE) / n() * 10000) |>
+  arrange(year)
+
+same <- function(a) {
+  is.data.frame(a) && all(c("year", "smm_per_10k") %in% names(a)) &&
+    isTRUE(all.equal(as.data.frame(arrange(a, year))[c("year", "smm_per_10k")],
+                     as.data.frame(expected), check.attributes = FALSE))
+}
+  # The learner's threshold, read from the guard line.
+thr <- regmatches(code, regexec("match_rate\\s*>=?\\s*([-+0-9.eE]+)", code))[[1]]
+thr <- if (length(thr) == 2) suppressWarnings(as.numeric(thr[2])) else NA
+got <- if (is.function(fn)) {
+  tryCatch(fn(ref_births, ref_stays), error = function(e) e)
+}
+
+  # Does the guard actually stop a broken linkage? Build a 20-birth slice
+  # where only 14 (70%) have a delivery stay; a useful guard must reject it.
+probe_births <- ref_births |>
+  filter(
+    !facility_id %in% c("BC1", "HOME"),
+    substr(birth_date, 1, 4) == "2024"
+  ) |>
+  semi_join(ref_stays, by = c("facility_id", "mother_mrn" = "mrn",
+                              "mother_dob")) |>
+  slice_head(n = 20)
+probe_stays <- ref_stays |>
+  semi_join(probe_births[1:14, ],
+            by = c("facility_id", "mrn" = "mother_mrn",
+                   "mother_dob"))
+probe_res <- if (is.function(fn)) {
+  tryCatch(fn(probe_births, probe_stays), error = function(e) e)
+}
+
+guard_stopped <- inherits(got, "error") &&
+  grepl("match_rate", conditionMessage(got))
+
+  # A leftover ___ never gets here: quarto-live's parse check catches it first.
+if (!is.na(thr) && (thr >= 1 || thr <= 0)) {
+  list(correct = FALSE,
+       message = "The guard should stop the code only when the match rate is clearly too low, for example 0.9 (a proportion between 0 and 1).")
+} else if (grepl("stay_type\\s*==\\s*[\"']antepartum[\"']", code)) {
+  list(correct = FALSE,
+       message = "Antepartum stays happen before the delivery. Each birth links to its delivery stay.")
+} else if (!is.function(fn)) {
+  list(correct = FALSE,
+       message = "Keep the link_smm <- function(births, stays) definition, so the whole linkage can run again next year.")
+} else if (guard_stopped && !is.na(thr) && thr >= ref_rate) {
+  list(correct = FALSE,
+       message = "The guard stopped a good run: your threshold is above the repaired match rate. Pick a value a little lower, for example 0.9.")
+} else if (guard_stopped) {
+  list(correct = FALSE,
+       message = "The guard stopped the run: almost nothing matched. Check the stay type: it's written in lowercase in the stay_type column.")
+} else if (inherits(got, "error")) {
+  list(correct = FALSE,
+       message = paste0("link_smm() stopped with an error: ", conditionMessage(got)))
+} else if (!same(got)) {
+  list(correct = FALSE,
+       message = "Not quite. Keep the function as written, and fill in only the two blanks: the delivery stay type, and a match-rate threshold.")
+} else if (!inherits(probe_res, "error")) {
+  list(correct = FALSE,
+       message = "Your threshold is too low: a broken linkage with many unmatched births would still get past the guard. Pick a higher value, for example 0.9.")
+} else if (!same(res)) {
+  list(correct = FALSE,
+       message = "Your function is right. End the cell with link_smm(births, stays), so it runs on the case files.")
+} else {
+  list(correct = TRUE,
+       message = "Correct! The repaired join passes its guard, and the 2025 rate is now close to 2024's.")
+}
+```
+
+::: {.solution exercise="level5"}
+::: {.callout-tip collapse="false"}
+## Solution
+
+```r
+link_smm <- function(births, stays) {
+  linked <- births |>
+    filter(!facility_id %in% c("BC1", "HOME")) |>
+    mutate(year = as.integer(substr(birth_date, 1, 4)),
+           mother_dob = as.Date(mother_dob, "%Y-%m-%d")) |>
+    left_join(
+      stays |>
+        mutate(mrn = repair_mrn(mrn), dob = repair_dob(mother_dob)) |>
+        filter(stay_type == "delivery"),
+      by = c("facility_id", "mother_mrn" = "mrn", "mother_dob" = "dob"),
+      relationship = "one-to-one"
+    )
+  match_rate <- mean(!is.na(linked$stay_id))
+  stopifnot(match_rate > 0.9)
+  linked |>
+    group_by(year) |>
+    summarise(smm_per_10k = sum(smm_flag, na.rm = TRUE) / n() * 10000)
+}
+link_smm(births, stays)
+```
+:::
+:::
+
+::: {.callout-note .um-explainer icon="false"}
+## Why 0.9?
+
+The linkage matched about 97% of hospital births before the vendor change,
+and the repaired join is close to that again. A threshold of 0.9 leaves room
+for the usual few missing stays, but a break like this year's, when a large
+share of births found no stay, stops the run. Pick a threshold from your own
+data's history: high enough to catch a break, low enough not to stop a
+normal year.
+:::
+
+## Step 2: The guard in action {.unnumbered}
+
+What if the guard had been in Sarah's script? Run this cell. It joins the
+2025 births on the raw keys, the way her script does, then applies the same
+guard. `tryCatch()` catches the error, so the cell can print its message
+instead of stopping.
+
+::: {#step2}
+```{webr}
+#| caption: "Step 2: The guard on Sarah's 2025 join"
+#| error: false
+  # Sarah's join: the raw keys, 2025 births only
+sarah_2025 <- births |>
+  filter(!facility_id %in% c("BC1", "HOME")) |>
+  mutate(year = as.integer(substr(birth_date, 1, 4))) |>
+  filter(year == 2025) |>
+  left_join(stays, by = c("facility_id", "mother_mrn" = "mrn",
+                          "mother_dob"))
+match_rate <- mean(!is.na(sarah_2025$stay_id))
+match_rate
+
+  # tryCatch(): run the code; if it stops with an error,
+  # run the error function instead of stopping the cell.
+  # cat(): print text. conditionMessage(): the error's text
+
+tryCatch({
+  stopifnot(match_rate > 0.9)
+  cat("The guard passed.\n")
+}, error = function(e) {
+  cat("The run stopped:", conditionMessage(e), "\n")
+})
+```
+:::
+
+The 2025 run would have stopped before it computed a rate. Someone would
+have looked at the join, and the drop would never have reached a draft
+release.
+
+::: {.um-dialogue data-speaker="linda" data-mood="neutral"}
+Good. That check would have caught this year's break before it reached a draft.
+
+::: {.um-ask data-id="l5-guard-limits"}
+Before I count on this guard: what could still get past it?
+
+- [A break as large as this year’s, at four hospitals]{.um-opt data-hint="That’s the break Step 2 shows: a drop that large pulls the overall rate under 0.9, so the guard stops the run."}
+- [A break at one small hospital, while the overall match rate stays high]{.um-opt .is-answer data-reply="Right. The guard checks one match rate for all hospitals and both years together. A small hospital’s births are a small share of the total, so a break there barely moves that rate. That’s why the pipeline will also check the match rate by year and by hospital."}
+- [A birth that matches two hospital stays]{.um-opt data-hint="The join already stops on that: its one-to-one check, from Level 4, raises an error. Think about what one overall rate could hide."}
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 1
+
+Same calculation as Sarah's, with your repaired join, plus a guard that
+stops the code if the match rate falls below 90%.
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 2
+
+Rate = `sum(smm_flag, na.rm = TRUE) / n() * 10000` over hospital births,
+and only delivery stays.
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 3
+
+The full function, with the stay type and the threshold left blank:
+
+```r
+link_smm <- function(births, stays) {
+  linked <- births |>
+    filter(!facility_id %in% c("BC1", "HOME")) |>
+    mutate(year = as.integer(substr(birth_date, 1, 4)),
+           mother_dob = as.Date(mother_dob, "%Y-%m-%d")) |>
+    left_join(
+      stays |>
+        mutate(mrn = repair_mrn(mrn), dob = repair_dob(mother_dob)) |>
+        filter(stay_type == "___"),
+      by = c("facility_id", "mother_mrn" = "mrn", "mother_dob" = "dob"),
+      relationship = "one-to-one"
+    )
+  match_rate <- mean(!is.na(linked$stay_id))
+  stopifnot(match_rate > ___)
+  linked |>
+    group_by(year) |>
+    summarise(smm_per_10k = sum(smm_flag, na.rm = TRUE) / n() * 10000)
+}
+link_smm(births, stays)
+```
+:::
+
+::: {.um-report data-level="5" data-evidence="Corrected 2025 SMM: {answer} per 10,000" data-badge="Defensible Number" inputmode="numeric"}
+What is the corrected 2025 SMM rate per 10,000 hospital births, rounded to
+a whole number?
+
+::: {.um-where}
+Run the Solution in Step 1. The answer is `smm_per_10k` in the 2025 row,
+rounded to a whole number.
+:::
+:::
+
+::: {.um-on-solve data-level="5"}
+::: {.um-dialogue data-speaker="linda" data-mood="approving"}
+The corrected 2025 rate per 10,000 hospital births:
+[?]{.um-answer data-level="5"}. About the same as 2024. That's a number I
+can stand behind.
+
+I'm pulling the release until it has the corrected rate. Before it goes
+out, send me a short briefing: what happened, the corrected estimate, the
+fix and the new check.
+:::
+
+::: {.callout-note .um-lesson icon="false"}
+## Field lesson: Correcting a number before it's published
+
+Say what changed, give the corrected number, and say what is different now.
+Describe the process, not the people. A model briefing:
+
+- **What happened.** In 2025, four hospitals moved to a new discharge
+  platform. It writes record numbers and dates of birth in a new format,
+  and it exports antepartum stays along with deliveries. Our linkage still
+  joined on the old formats, so many 2025 hospital births found no stay,
+  and each of them counted as a birth without SMM. That made the 2025 rate
+  look like it had fallen by half.
+- **The corrected estimate.** With the keys repaired, the 2025 rate per
+  10,000 hospital births is [?]{.um-answer data-level="5"}, close to
+  2024's 81.4. The data don't show a real drop. Each year has only about
+  48 SMM cases, so a year's rate carries real uncertainty: a 95% confidence
+  interval for 2024 runs from about 60 to 108 per 10,000, and a gap this
+  small is well inside it. About 3–4% of births in
+  each year still don't link to a hospital stay. They count as births
+  without SMM, so both years' rates may be slightly low, but the share is
+  similar in both years, so the comparison still holds.
+- **The fix.** The linkage now rebuilds both keys into the registry's
+  format, keeps delivery stays only, and checks that each birth matches at
+  most one stay.
+- **The new QA check.** Every run computes the match rate first and stops
+  if it falls below 90%. That would have stopped this year's run before a
+  rate was drafted. A break at one hospital, or in one year, can still
+  hide inside a good overall rate, so the pipeline will also check the
+  match rate by year and by hospital.
+:::
+
+::: {.um-flow data-caption="Every hospital birth, before and after the repair. Sketch, not to scale."}
+- [2024]{.um-flow-bar data-smm="12" data-lost="10"} Nearly every birth
+  linked to a hospital stay. A small share of births had SMM found.
+- [2025 draft]{.um-flow-bar data-smm="6" data-lost="50"} A large share of
+  births found no hospital stay and were counted as "no SMM." A smaller
+  share of births had SMM found than in 2024.
+- [2025 repaired]{.um-flow-bar data-smm="12" data-lost="10"} Nearly every
+  birth linked to a hospital stay again. The share of births with SMM
+  found is close to 2024's.
+
+**The point:** once the stays are found, the SMM that was always there is
+now counted, and the 2025 rate comes out close to 2024's.
+:::
+
+For the briefing, put the draft rates next to the corrected ones. Run the
+cell. It uses this page's own copy of `link_smm()`, built the same way as
+your Step 1 answer.
+
+::: {#before-after}
+```{webr}
+#| caption: "For the briefing: draft and corrected SMM per 10,000"
+#| error: false
+  # Sarah's script: the raw keys, no guard
+draft <- births |>
+  filter(!facility_id %in% c("BC1", "HOME")) |>
+  mutate(year = as.integer(substr(birth_date, 1, 4))) |>
+  left_join(stays, by = c("facility_id", "mother_mrn" = "mrn",
+                          "mother_dob")) |>
+  group_by(year) |>
+  summarise(smm_per_10k = sum(smm_flag, na.rm = TRUE) / n() * 10000)
+
+corrected <- link_smm(births, stays)
+
+  # tibble(): build a table from columns.
+  # round(): round to the decimal places given
+tibble(year = draft$year,
+       draft = round(draft$smm_per_10k, 1),
+       corrected = round(corrected$smm_per_10k, 1))
+```
+:::
+
+In 2024, the two match: the keys hadn't changed yet. In 2025, the draft rate
+is about half the corrected one.
+
+::: {.um-dialogue data-speaker="brian" data-mood="gracious"}
+Thanks for catching this before it went out. The release will lead with
+the corrected rate and a sentence on the new check.
+:::
+
+::: {.um-dialogue data-speaker="robert" data-mood="wry"}
+I'm adding the match-rate check to the pipeline before I retire. The next
+person who inherits this script gets a join that complains.
+:::
+
+::: {.callout-note .um-further collapse="true"}
+## Going further: time to readmission
+
+The discharge data has admission and discharge dates, so questions like
+postpartum readmission can be studied as time-to-event outcomes with
+survival analysis (in R, the `survival` package). Linkage matters there
+too: a mother whose later stay fails to link looks like a mother who was
+never readmitted.
+:::
+
+::: {.um-next data-href="../ending.html" data-label="Closing the case"}
+:::
+:::
+
+::: {.um-board}
+:::
+
+::: {.um-prevnext}
+- Previous: [Level 4: Repair the Link](level-4.qmd){.um-pn-prev}
+- Next: [Ending: Closing the case](../ending.qmd){.um-pn-next}
+:::

@@ -1,0 +1,20 @@
+AHDS PLATFORM UPDATE: RELEASE NOTES FOR PARTICIPATING HOSPITALS
+From: AHDS new-platform implementation team
+Applies to: Phase 1 hospitals (see ahds_migration_log.csv)
+Effective: admissions on or after 2025-01-06
+
+Thank you for your patience during the move to the new AHDS platform.
+Please note these changes to the discharge export:
+
+1. Date of birth is now exported as MM/DD/YYYY: month, then day, then the
+   four-digit year, separated by slashes (for example, 03/07/1991).
+2. Medical record numbers are simplified: the "MRN-" prefix and leading
+   zeros are removed (for example, H05-1234).
+3. All inpatient stays are now exported, not only delivery stays. Use the
+   stay_type field to tell them apart.
+
+Some stays from the cutover period are still being submitted; this
+backlog is expected to clear over the coming months.
+
+Phase 2 hospitals keep the current export until their 2026 go-live.
+Questions can go to the implementation team through the usual help desk.

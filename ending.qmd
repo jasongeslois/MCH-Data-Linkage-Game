@@ -1,0 +1,97 @@
+---
+title: "Closing the case"
+subtitle: "Where the case stands, and where to go next."
+---
+
+::: {.um-hud}
+:::
+
+::: {.um-ending-status}
+:::
+
+::: {.um-ending-closed}
+The needs assessment was submitted on time, with the corrected 2025 SMM
+rate.
+
+::: {.um-dialogue data-speaker="linda" data-mood="approving"}
+The press release went out a few days after we planned, with the corrected
+rate and a short note on what changed.
+
+A few days' delay is better than a correction notice.
+:::
+
+::: {.um-dialogue data-speaker="robert" data-mood="wry"}
+The match-rate check is in the pipeline now. Unless more than 90% of
+births link, the run stops and says why. Next, it gets the same check for
+each year and each hospital, so a break at one small hospital is harder
+to miss.
+
+Sarah's script was fine for the data it was written for. The data changed,
+and now the script notices.
+:::
+
+::: {.um-dialogue data-speaker="brian" data-mood="gracious"}
+No walked-back headline. I'll take a quieter story that holds up.
+
+Next year, I'm asking about the match rate before I draft anything.
+:::
+
+## The case board {.unnumbered}
+
+The board shows what your evidence ruled out. With all five levels solved,
+one theory is left standing.
+
+::: {.um-board}
+:::
+
+## What you learned {.unnumbered}
+
+1. **Level 1, Silent failures.** A join that misses records doesn't stop
+   with an error. Check the match rate before you trust a linked number.
+2. **Level 2, anti_join is a diagnostic tool.** The records that didn't
+   match are data too. Count them by place and time.
+3. **Level 3, Read your keys.** A join compares keys exactly as they are
+   stored. Look at real records from both systems before you join them.
+4. **Level 4, Make joins assert.** Tell the join what you expect, and let it
+   stop when that's not true.
+5. **Level 5, Correcting a number before it's published.** Say what changed,
+   give the corrected number, and describe the process, not the people.
+:::
+
+## Where this leads {.unnumbered}
+
+- **Did the bundle work?** That's a causal question. One common approach
+  compares bundle and non-bundle hospitals before and after launch
+  (difference-in-differences); another follows the trend before and after
+  launch (an interrupted time series). Both can adjust for measured
+  differences in patient risk.
+- **Time to readmission:** postpartum readmission can be studied as a
+  time-to-event outcome with survival analysis (in R, the `survival`
+  package).
+- Every method, causal or not, starts with checking the linkage.
+
+## Play again {.unnumbered}
+
+To play again, press **Reset** in the bar at the top of this page. It
+clears your progress in this browser only.
+
+[Back to the title page](index.qmd)
+
+## Credits {.unnumbered}
+
+- Fonts: Atkinson Hyperlegible and Jersey 10, both under the SIL Open Font
+  License, self-hosted so players make no third-party font requests.
+- quarto-live by the r-wasm project, MIT license.
+- R, from the R Foundation, GNU General Public License (version 2 or 3).
+- dplyr, stringr and ggplot2, R packages from Posit, MIT license.
+- webR, from the r-wasm project, runs R in your browser.
+
+## About the data {.unnumbered}
+
+Every record in this game is synthetic, made by a script. The State of
+Atlantis, its agencies, hospitals and people are fictional, and none of the
+rates are real SMM estimates.
+
+::: {.um-prevnext}
+- Previous: [Level 5: Report to the Director](levels/level-5.qmd){.um-pn-prev}
+:::

@@ -1,0 +1,547 @@
+---
+title: "Level 2: Who Didn't Match?"
+subtitle: "Look at the births that found no hospital stay, and find where they come from."
+engine: knitr
+webr:
+  packages:
+    - dplyr
+    - stringr
+resources:
+  - ../data/births.csv
+  - ../data/discharges.csv
+  - ../data/facilities.csv
+  - ../data/ahds_migration_log.csv
+---
+
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+
+```{webr}
+#| include: false
+  # Case files are copied into the browser's R session when the page loads.
+  # Look in the places quarto-live may put them, and explain plainly if the
+  # download failed.
+
+load_case_file <- function(name) {
+  paths <- c(file.path("..", "data", name), file.path("data", name), name)
+  found <- paths[file.exists(paths)]
+  if (length(found) == 0) {
+    stop("Case file not found: ", name,
+         ". Reload the page; if it keeps happening, tell the presenter.",
+         call. = FALSE)
+  }
+  read.csv(found[1], stringsAsFactors = FALSE, na.strings = "") |>
+    as_tibble()
+}
+
+  # When presenting, Steps 3 and 4 may be run before Step 1. Build Step 1's
+  # tables on first use; running Step 1 replaces them with the same tables.
+delayedAssign("stays", load_case_file("discharges.csv"))
+delayedAssign("hosp_births", load_case_file("births.csv") |>
+  filter(!facility_id %in% c("BC1", "HOME")) |>
+  mutate(year = as.integer(substr(birth_date, 1, 4))))
+delayedAssign("unmatched", anti_join(
+  hosp_births, stays,
+  by = c("facility_id", "mother_mrn" = "mrn", "mother_dob")
+))
+```
+
+::: {.um-hud data-level="2"}
+:::
+
+::: {.um-banner data-level="2"}
+:::
+
+::: {.um-sofar}
+**The story so far:** Sarah Lee's linkage script reproduced the SMM rate in
+the draft release, but far fewer 2025 hospital births found their hospital
+stay than in 2024. A birth that doesn't find its stay counts as "no SMM," so
+the rate fell on paper.
+
+**What you're looking for now:** where the 2025 births that didn't link come
+from. If they cluster at a few hospitals, the drop in the SMM rate is more
+likely a data problem than a real change in mothers' health.
+
+**New terms:**
+
+- **unmatched:** a hospital birth that found no hospital stay when the two
+  files were joined.
+- **`anti_join()`:** keeps only the rows of one table that have no match in
+  another.
+:::
+
+::: {.um-dialogue data-speaker="robert" data-mood="neutral"}
+I'm Robert Nguyen. I run data integration, so every birth-to-stay link in
+this bureau goes through my pipeline at some point.
+
+Everyone has a theory about the drop. Before we argue about why, let's look
+at the births that didn't match.
+:::
+
+::: {.um-dialogue data-speaker="jessica" data-mood="convinced"}
+I can save you some time. Three of our hospitals launched the hemorrhage
+bundle in fall 2024.
+
+That's exactly the kind of change that cuts severe complications. I'm sure
+it worked.
+:::
+
+::: {.um-dialogue data-speaker="linda" data-mood="skeptical"}
+Maybe. But Willow Creek's labor and delivery unit also closed in March.
+Could the cases simply have moved somewhere else?
+
+Two theories, one dataset. The births that didn't match can tell us which
+theory holds up, if either does.
+:::
+
+## Case file 02: the unmatched pile {.unnumbered}
+
+::: {.um-viewer data-title="RECORD VIEWER · CASE FILE 02"}
+::: {.um-stacks}
+::: {.um-stack .um-stack-linked}
+[✓ Linked]{.um-stack-label}
+
+Births that found their hospital stay
+:::
+
+::: {.um-stack .um-stack-unmatched}
+[✗ Unmatched pile]{.um-stack-label}
+
+Births whose hospital stay wasn't found
+:::
+:::
+
+A left join keeps every birth. `anti_join()` does the opposite: it keeps
+only the births with no partner in the hospital stays, so the unmatched
+pile is all that's left to look at.
+:::
+
+## Look at the data {.unnumbered}
+
+This level uses three case files: one row per birth, one row per hospital
+stay, and the list of hospitals. Click **Run Code**, or press
+**Ctrl+Enter** (**Cmd+Enter** on a Mac) in the cell.
+
+::: {#look}
+```{webr}
+#| caption: "Look at the data: births, hospital stays and facilities"
+  # load_case_file(): read a case file from this page
+births     <- load_case_file("births.csv")
+stays      <- load_case_file("discharges.csv")
+facilities <- load_case_file("facilities.csv")
+
+  # glimpse(): list each column, its type and first values
+glimpse(births)
+glimpse(stays)
+  # head(): show the first few rows of a table
+head(facilities)
+```
+
+Notice that births and hospital stays both have a `facility_id`, the code
+for the hospital, and that the hospital list gives each code a name, a
+region and whether it joined the bundle.
+:::
+
+## Step 1: Build the unmatched pile {.unnumbered}
+
+Every hospital birth that doesn't find its hospital stay counts as "no
+SMM," so these births pull the rate down. Run this cell. It keeps the
+hospital births, then uses `anti_join()` with the same keys as Sarah's
+script to keep the ones that found no hospital stay.
+
+::: {#step1}
+```{webr}
+#| caption: "Step 1: The unmatched pile"
+#| error: false
+births <- load_case_file("births.csv")
+stays  <- load_case_file("discharges.csv")
+
+  # |> passes the result on to the next line
+hosp_births <- births |>
+    # filter(): keep rows that pass a test. Leave out birth-center
+    # and home births. ! means "not"; %in% asks "is it in this set?"
+    # c(): combine values into one set
+  filter(!facility_id %in% c("BC1", "HOME")) |>
+    # mutate(): add a column. substr() takes the first four
+    # characters of the date; as.integer() makes it a number.
+  mutate(year = as.integer(substr(birth_date, 1, 4)))
+
+  # anti_join(): keep only the births with no matching
+  # hospital stay, on the same keys as Sarah's script
+unmatched <- anti_join(
+  hosp_births, stays,
+  by = c("facility_id", "mother_mrn" = "mrn", "mother_dob")
+)
+
+  # count(): the number of rows for each value of a column
+unmatched |> count(year)
+```
+:::
+
+A few unmatched births every year are normal: a typo in a record number, or
+a stay that was never sent in. The question is where the 2025 jump comes
+from.
+
+## Step 2: Where are they? {.unnumbered}
+
+A real fall in SMM wouldn't stop births from finding their hospital stays.
+If the missing links pile up at a few hospitals, the drop is more likely a
+data problem.
+Fill in the blank with the column that says which hospital each birth
+happened at. `unmatched` is already built for you.
+
+::: {#step2}
+```{webr}
+#| exercise: level2
+#| caption: "Step 2: Unmatched 2025 births by hospital"
+unmatched |>
+    # keep only the 2025 births
+  filter(year == 2025) |>
+    # count by hospital; sort = TRUE puts the biggest first
+  count(___, sort = TRUE)
+```
+:::
+
+```{webr}
+#| exercise: level2
+#| setup: true
+stays <- load_case_file("discharges.csv")
+hosp_births <- load_case_file("births.csv") |>
+  filter(!facility_id %in% c("BC1", "HOME")) |>
+  mutate(year = as.integer(substr(birth_date, 1, 4)))
+unmatched <- anti_join(
+  hosp_births, stays,
+  by = c("facility_id", "mother_mrn" = "mrn", "mother_dob")
+)
+```
+
+```{webr}
+#| exercise: level2
+#| check: true
+code <- paste(.user_code, collapse = "\n")
+res <- .result
+  # Read unmatched from the setup environment, so reassigning it
+  # can't move the target.
+ref <- get("unmatched", envir = .envir_prep)
+expected <- ref |>
+  filter(year == 2025) |>
+  count(facility_id, sort = TRUE)
+
+same <- function(a, b) {
+  isTRUE(all.equal(as.data.frame(a)[c("facility_id", "n")],
+                   as.data.frame(b), check.attributes = FALSE))
+}
+same_order <- function(a, b) {
+  isTRUE(all.equal(
+    as.data.frame(arrange(a, desc(n), facility_id))[c("facility_id", "n")],
+    as.data.frame(arrange(b, desc(n), facility_id)),
+    check.attributes = FALSE
+  ))
+}
+
+  # A leftover ___ never gets here: quarto-live's parse check catches it first.
+if (!is.data.frame(res) || !"n" %in% names(res)) {
+  list(correct = FALSE,
+       message = "Your result should be a count table with an n column. Keep the count() line.")
+} else if (!"facility_id" %in% names(res) &&
+           grepl("count\\(\\s*[\"']facility_id[\"']", code)) {
+  list(correct = FALSE,
+       message = "Drop the quotes around facility_id. In count(), a quoted name is a fixed piece of text, not the column.")
+} else if (!"facility_id" %in% names(res)) {
+  list(correct = FALSE,
+       message = "That counts by another column. The question is which hospitals, so count by hospital: the column that holds each birth's hospital ID.")
+} else if (same(res, expected)) {
+  list(correct = TRUE,
+       message = "Correct! Look at the top four rows: those hospitals hold almost all of the unmatched 2025 births.")
+} else if (same_order(res, expected)) {
+  list(correct = FALSE,
+       message = "The counts are right. Keep sort = TRUE, so the biggest piles come first.")
+} else {
+  list(correct = FALSE,
+       message = "Not quite. Keep the filter(year == 2025) line, and count only by hospital.")
+}
+```
+
+::: {.solution exercise="level2"}
+::: {.callout-tip collapse="false"}
+## Solution
+
+```r
+unmatched |>
+  filter(year == 2025) |>
+  count(facility_id, sort = TRUE)
+```
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 1
+
+Unmatched records aren't random. Count them by where the birth happened.
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 2
+
+The Look at the data cell lists the columns of `births`. One of them holds
+the code for the hospital where each birth happened.
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 3
+
+```r
+unmatched |> filter(year == 2025) |> count(___, sort = TRUE)
+```
+:::
+
+## Step 3: When did it start? {.unnumbered}
+
+If the missing links started all at once, the cause is more likely a change
+in how records were sent than a change in mothers' health. This cell takes
+the top four hospitals from the Step 2 count and counts their unmatched
+2025 births by month.
+
+::: {#step3}
+```{webr}
+#| caption: "Step 3: Unmatched births by month at the top four hospitals"
+#| error: false
+top4 <- unmatched |>
+  filter(year == 2025) |>
+  count(facility_id, sort = TRUE) |>
+    # slice_head(): keep the first rows (here, the top 4)
+  slice_head(n = 4)
+
+unmatched |>
+    # $ picks one column: the IDs in top4
+  filter(year == 2025,
+         facility_id %in% top4$facility_id) |>
+    # as.Date() reads the text as a date; format() writes
+    # it back as year and month, such as 2025-01
+  mutate(date = as.Date(birth_date)) |>
+  count(month = format(date, "%Y-%m")) |>
+    # print(): show all 12 months, not just the first 10
+  print(n = 12)
+```
+:::
+
+Step 1 showed only a couple of hundred unmatched births in all of 2024,
+across every hospital. At these four, it's well over a hundred every month,
+starting in January 2025. Something changed there at the turn of the year.
+
+## Step 4: What do these hospitals have in common? {.unnumbered}
+
+Now test the two theories against the hospitals behind the missing links.
+Join the counts to the hospital list to see each hospital's name, region,
+level of care and bundle status.
+
+::: {#step4}
+```{webr}
+#| caption: "Step 4: Unmatched 2025 births with facility details"
+#| error: false
+facilities <- load_case_file("facilities.csv")
+
+unmatched |>
+  filter(year == 2025) |>
+  count(facility_id, sort = TRUE) |>
+    # left_join(): keep every row of the count; attach the
+    # hospital's details where facility_id matches
+  left_join(facilities, by = "facility_id") |>
+    # select(): keep these columns, in this order
+  select(facility_id, facility_name, region, level,
+         bundle_participant, n)
+```
+:::
+
+Check both theories against this table. Are the bundle hospitals at the
+top? Is Willow Creek (H09), or the hospital its births moved to?
+
+::: {.um-map data-level="2"}
+```{r}
+#| echo: false
+fac <- read.csv("../data/facilities.csv", stringsAsFactors = FALSE)
+fac <- fac[fac$facility_id != "HOME", ]
+tab <- data.frame(
+  ID = fac$facility_id,
+  Name = fac$facility_name,
+  Region = fac$region,
+  Level = ifelse(is.na(fac$level), "Birth center", fac$level),
+  Bundle = ifelse(fac$bundle_participant, "Yes", "No"),
+  `L&D closed` = ifelse(is.na(fac$ld_closed_date), "No", fac$ld_closed_date),
+  check.names = FALSE
+)
+knitr::kable(tab, caption = "Atlantis hospitals and birth center", row.names = FALSE)
+```
+:::
+
+::: {.um-dialogue data-speaker="linda" data-mood="neutral"}
+Put the Step 4 table next to the map. The hospitals at the top hold most
+of the 2025 births that didn't link.
+
+::: {.um-ask data-id="l2-what-in-common"}
+Which theory do the hospitals at the top of the Step 4 table support?
+
+- [The bundle theory: they're the bundle hospitals]{.um-opt data-hint="Look at the bundle_participant column in the top rows. If the bundle explained the drop, those would be bundle hospitals, and they aren’t."}
+- [The closure theory: they took in Willow Creek's births]{.um-opt data-hint="Willow Creek’s unit closed in March, but Step 3 showed the jump starting in January. Something else changed at these hospitals."}
+- [Neither theory: not the bundle, not the closure]{.um-opt .is-answer data-reply="Right. The bundle hospitals aren’t at the top, and a closure in March can’t explain a jump that began in January. Whatever these hospitals share isn’t in this table. It may be in how their records reach the bureau."}
+:::
+:::
+
+**Before you report:** An unmatched birth is a hospital birth that found no
+hospital stay when the two files were joined. The answer is in the table
+from Step 2: the unmatched 2025 births, counted by `facility_id`. "The most
+unmatched" means the hospitals at the top of that table, far above the
+rest.
+
+::: {.um-report data-level="2" data-evidence="Unmatched 2025 births cluster at {answer}" data-badge="Leftover Hunter"}
+Which hospitals have the most unmatched 2025 births? Type their facility
+IDs, separated by commas, in any order and in upper or lower case.
+
+::: {.um-where}
+Run the Solution in Step 2. The answer is the four `facility_id` values at
+the top of the table, where `n` is far larger than in the other rows.
+:::
+:::
+
+::: {.um-on-solve data-level="2"}
+::: {.um-dialogue data-speaker="jessica" data-mood="sheepish"}
+The hospitals at the top of the Step 2 count: [?]{.um-answer data-level="2"}.
+None of them is a bundle hospital, and the bundle hospitals' births link
+just fine.
+
+So the bundle didn't cause the drop. I still think it helps, but it isn't
+what moved this number.
+:::
+
+::: {.um-dialogue data-speaker="robert" data-mood="aha"}
+I know those four hospitals.
+
+They're the ones that moved to the new AHDS platform at the start of the
+year. Here's our migration log. Run it.
+:::
+
+::: {#migration}
+```{webr}
+#| caption: "The AHDS migration log, Phase 1"
+#| error: false
+load_case_file("ahds_migration_log.csv") |>
+  filter(phase == "Phase 1")
+```
+:::
+
+::: {.um-dialogue data-speaker="linda" data-mood="neutral"}
+And Willow Creek's births went to H04, which links fine.
+
+That closes both theories. Almost all of the unmatched births are at the
+hospitals where the new platform went live.
+:::
+
+::: {.callout-note .um-lesson icon="false"}
+## Field lesson: anti_join is a diagnostic tool
+
+The records that didn't match are data too. `anti_join()` pulls them out so
+you can count them by place and time. Unmatched records that cluster in a
+few hospitals or months point to a data problem, not a health trend.
+:::
+
+::: {.callout-note .um-further collapse="true"}
+## Going further: did the bundle work?
+
+Whether a program changed SMM is a causal question. One common approach
+compares bundle and non-bundle hospitals before and after launch
+(difference-in-differences); another follows the trend before and after
+launch (an interrupted time series). Adjusting for measured differences in
+patient risk between hospitals (for example, propensity score weighting,
+which balances those measured risks) helps make the comparison fair, but it
+can't fix differences that weren't measured.
+Those methods are only as good as the linkage. Here, a simple before/after
+look at the state's rate would have credited any program launched in fall
+2024 with the drop, and because the missing records were at hospitals
+outside the bundle, even a comparison of bundle and non-bundle hospitals
+would have been biased.
+:::
+
+::: {.um-next data-href="level-3.html" data-label="Level 3: Inspect the Keys"}
+:::
+:::
+
+::: {.um-bonus #bonus data-badge="Plot Twist" data-exercise="level2bonus"}
+## Bonus: plot it {.unnumbered}
+
+Optional. This cell downloads a plotting package, then draws each hospital's
+monthly match rate. It needs no changes: click **Run Code**.
+
+```{webr}
+#| exercise: level2bonus
+#| caption: "Bonus: Monthly match rate by hospital"
+  # Download the plotting package (this cell only).
+  # tryCatch(): try the code; if it fails, give FALSE.
+  # library(): load a package so its functions work.
+
+ready <- tryCatch({
+  webr::install("ggplot2", quiet = TRUE)
+  library(ggplot2)
+  TRUE
+}, error = function(e) FALSE)
+if (!ready) {
+    # stop(): end the cell with a plain message
+  stop("The plotting package couldn't download on this network. ",
+       "The rest of the level works without it.",
+       call. = FALSE)
+}
+
+monthly <- hosp_births |>
+  mutate(
+      # paste0() glues text: "2025-01" + "-01"
+    month = as.Date(paste0(substr(birth_date, 1, 7), "-01")),
+      # TRUE if the birth is not in the pile
+    matched = !birth_id %in% unmatched$birth_id
+  ) |>
+    # group_by(): do the next step separately
+    # for each hospital and month
+  group_by(facility_id, month) |>
+    # summarise(): one row per group. mean() of
+    # TRUE/FALSE is the share that matched.
+  summarise(match_rate = mean(matched), .groups = "drop")
+
+  # ggplot(): one small chart per hospital
+ggplot(monthly, aes(month, match_rate)) +
+  geom_line() +
+  facet_wrap(~ facility_id) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = NULL,
+       y = "Births matched to a hospital stay")
+```
+
+```{webr}
+#| exercise: level2bonus
+#| setup: true
+stays <- load_case_file("discharges.csv")
+hosp_births <- load_case_file("births.csv") |>
+  filter(!facility_id %in% c("BC1", "HOME")) |>
+  mutate(year = as.integer(substr(birth_date, 1, 4)))
+unmatched <- anti_join(
+  hosp_births, stays,
+  by = c("facility_id", "mother_mrn" = "mrn", "mother_dob")
+)
+```
+
+```{webr}
+#| exercise: level2bonus
+#| check: true
+if (inherits(.result, "ggplot")) {
+  list(correct = TRUE,
+       message = "Plot twist: four hospitals drop sharply in January 2025, and the rest stay flat.")
+} else {
+  list(correct = FALSE,
+       message = "The cell should end with the plot. Run it again as written.")
+}
+```
+:::
+
+::: {.um-board}
+:::
+
+::: {.um-prevnext}
+- Previous: [Level 1: Recreate the Number](level-1.qmd){.um-pn-prev}
+- Next: [Level 3: Inspect the Keys](level-3.qmd){.um-pn-next}
+:::

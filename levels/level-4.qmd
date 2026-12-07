@@ -1,0 +1,655 @@
+---
+title: "Level 4: Repair the Link"
+subtitle: "Rebuild the changed keys, then make the join check that each birth finds one stay."
+engine: knitr
+webr:
+  packages:
+    - dplyr
+    - stringr
+resources:
+  - ../data/births.csv
+  - ../data/discharges.csv
+---
+
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+
+```{webr}
+#| include: false
+  # Case files are copied into the browser's R session when the page loads.
+  # Look in the places quarto-live may put them, and explain plainly if the
+  # download failed.
+
+load_case_file <- function(name) {
+  paths <- c(file.path("..", "data", name), file.path("data", name), name)
+  found <- paths[file.exists(paths)]
+  if (length(found) == 0) {
+    stop("Case file not found: ", name,
+         ". Reload the page; if it keeps happening, tell the presenter.",
+         call. = FALSE)
+  }
+  read.csv(found[1], stringsAsFactors = FALSE, na.strings = "") |>
+    as_tibble()
+}
+
+  # Steps 3 and 4 may be run before Step 2. Build Step 2's table on first use;
+  # running Step 2 replaces it with the same table.
+delayedAssign("births", load_case_file("births.csv"))
+delayedAssign("stays", load_case_file("discharges.csv"))
+delayedAssign("stays_fixed", stays |>
+  mutate(
+    dob = coalesce(as.Date(mother_dob, "%Y-%m-%d"),
+                   as.Date(mother_dob, "%m/%d/%Y")),
+    mrn_fixed = if_else(
+      str_starts(mrn, "MRN-"),
+      mrn,
+      str_c("MRN-", str_extract(mrn, "H\\d{2}"), "-",
+            str_pad(str_extract(mrn, "\\d+$"), 6, pad = "0"))
+    )
+  ))
+```
+
+::: {.um-hud data-level="4"}
+:::
+
+::: {.um-banner data-level="4"}
+:::
+
+::: {.um-sofar}
+**The story so far:** The 2025 SMM rate looked like it had dropped by half,
+but fewer 2025 hospital births had found their hospital stay. Each birth is
+matched to a hospital stay using three keys: the hospital, the mother's
+medical record number (MRN) and her date of birth. At four hospitals, a new
+vendor platform started writing the last two a new way.
+
+**What you're looking for now:** the 2025 match rate once both keys are
+repaired, because only a birth that finds its hospital stay can show SMM in
+the rate.
+
+**New terms:**
+
+- **parse:** read text, such as a written date, as a real value R can work
+  with.
+- **`coalesce()`:** keep the first value that isn't missing (`NA`).
+- **assert:** have the code check something you expect, and stop with an
+  error if it isn't true.
+:::
+
+::: {.um-dialogue data-speaker="robert" data-mood="neutral"}
+Now we know what broke: two keys changed format at four hospitals.
+
+Fix the keys, then make the join prove itself.
+:::
+
+::: {.um-dialogue data-speaker="linda" data-mood="neutral"}
+Take your time; this one's for after the session.
+
+Repair one key at a time, and check each step before you move on.
+:::
+
+## Case file 04: the vendor memo {.unnumbered}
+
+::: {.um-viewer data-title="RECORD VIEWER · CASE FILE 04" data-circle="MM/DD/YYYY"}
+```{r}
+#| eval: false
+#| lang: text
+#| file: ../data/evidence/vendor_change_notes.txt
+```
+
+The vendor's release notes (which Jessica brought in Level 3) say how the
+new platform writes each key. The memo is your spec for the repair: the
+circled format is the one to use.
+:::
+
+## Look at the data {.unnumbered}
+
+Before repairing anything, see how each table writes a mother's date of
+birth. Click **Run Code**, or press **Ctrl+Enter** (**Cmd+Enter** on a Mac)
+in the cell.
+
+::: {#look}
+```{webr}
+#| caption: "Look at the data: dates of birth and hospital stays"
+  # load_case_file(): read a case file from this page
+births <- load_case_file("births.csv")
+stays  <- load_case_file("discharges.csv")
+
+  # head(): the first few values. The registry's dates:
+head(births$mother_dob)
+
+  # The hospital stays' dates, first and last few.
+  # tail(): the last few values
+head(stays$mother_dob)
+tail(stays$mother_dob)
+
+  # glimpse(): list each column, its type and first values
+glimpse(stays)
+```
+
+Notice that the registry writes every date of birth year first with
+dashes, while some of the newest hospital stays use slashes, and that every
+hospital stay has a `stay_id` and a `stay_type`.
+:::
+
+## Step 1: Repair the dates {.unnumbered}
+
+A birth links only when both tables hold the same date of birth. Text that
+looks like a date isn't one to R until it's parsed, so first turn both
+layouts into real dates.
+
+::: {.um-dateformats}
+### Reading a date format {.unnumbered}
+
+`as.Date()` turns text into a real date when you tell it the layout: one
+code for each part of the date, in the order the parts are written, with
+the same separators in between.
+
+- `%Y` is the four-digit year, such as `1999`.
+- `%m` is the month as two digits, such as `09` for September.
+- `%d` is the day of the month as two digits, such as `22`.
+
+| Written date | In words | Format for `as.Date()` |
+|---|---|---|
+| `1999-09-22` | year, month, day, with dashes (the registry's layout) | `"%Y-%m-%d"` |
+| `22.09.1999` | day, month, year, with dots | `"%d.%m.%Y"` |
+| `1999/09/22` | year, month, day, with slashes | `"%Y/%m/%d"` |
+| `19990922` | year, month, day, with nothing between | `"%Y%m%d"` |
+
+**Worked example.** `22.09.1999` is day, month, year, with dots. Write one
+code per part in that order, and keep the dots:
+
+```r
+  # as.Date(): read text as a date, in the layout given
+as.Date("22.09.1999", "%d.%m.%Y")
+#> [1] "1999-09-22"
+```
+
+R prints every date year first, whatever layout it read. Text that doesn't
+fit the layout becomes `NA`.
+
+**Your turn:** the memo above says how the new platform writes dates of
+birth. Write that layout the same way: its parts in order, with its
+separator.
+:::
+
+`coalesce()` keeps the first value that isn't `NA`, so the code below tries
+the registry's format first and the vendor's format second. Fill in the
+blank with the vendor's date format.
+
+::: {#step1}
+```{webr}
+#| exercise: level4a
+#| caption: "Step 1: Parse both date formats"
+  # Repair the dates in a new table, stays_fixed.
+  # |> passes the result on to the next line
+  # mutate(): add a column, here dob
+  # coalesce(): keep the first value that isn't NA
+  # as.Date(): read text as a date, in the layout given;
+  # text that doesn't fit the layout becomes NA
+
+stays_fixed <- stays |>
+  mutate(dob = coalesce(as.Date(mother_dob, "%Y-%m-%d"),
+                        as.Date(mother_dob, "___")))
+  # select(): keep only these columns
+  # slice_head(): show the first n rows
+stays_fixed |> select(mother_dob, dob) |> slice_head(n = 5)
+```
+:::
+
+```{webr}
+#| exercise: level4a
+#| setup: true
+stays <- load_case_file("discharges.csv")
+```
+
+```{webr}
+#| exercise: level4a
+#| check: true
+code <- paste(.user_code, collapse = "\n")
+  # The learner's own table only: the page's copy (built for Steps 3 and 4)
+  # must not be able to stand in for it.
+fixed <- get0("stays_fixed", envir = .envir_result, inherits = FALSE)
+  # Read stays from the setup environment, so reassigning it
+  # can't move the target.
+ref <- get("stays", envir = .envir_prep)
+expected <- coalesce(as.Date(ref$mother_dob, "%Y-%m-%d"),
+                     as.Date(ref$mother_dob, "%m/%d/%Y"))
+
+if (grepl("___", code, fixed = TRUE)) {
+  list(correct = FALSE,
+       message = "Fill in the blank with the vendor's date format.")
+} else if (grepl("%d/%m/%Y", code, fixed = TRUE)) {
+  list(correct = FALSE,
+       message = "Check the vendor's date format.")
+} else if (!is.data.frame(fixed) || !"dob" %in% names(fixed) ||
+           nrow(fixed) != nrow(ref)) {
+  list(correct = FALSE,
+       message = "Keep the stays_fixed <- line as written, so the table gets a dob column for every stay.")
+} else if (isTRUE(all.equal(fixed$dob, expected))) {
+  list(correct = TRUE,
+       message = "Correct! Every date of birth is now a real date, whichever way it was written.")
+} else if (anyNA(fixed$dob)) {
+  n_bad <- format(sum(is.na(fixed$dob)), big.mark = ",")
+  list(correct = FALSE,
+       message = paste0(
+         "Not quite: ", n_bad, " dates didn't parse, so dob is NA for them. ",
+         "Match the format in the vendor memo: month, day, then year, with slashes."
+       ))
+} else {
+  list(correct = FALSE,
+       message = "Not quite. Keep the first format as \"%Y-%m-%d\", and put the vendor's format in the blank.")
+}
+```
+
+::: {.solution exercise="level4a"}
+::: {.callout-tip collapse="false"}
+## Solution
+
+```r
+stays_fixed <- stays |>
+  mutate(dob = coalesce(as.Date(mother_dob, "%Y-%m-%d"),
+                        as.Date(mother_dob, "%m/%d/%Y")))
+stays_fixed |> select(mother_dob, dob) |> slice_head(n = 5)
+```
+:::
+:::
+
+::: {.callout-note .um-explainer icon="false"}
+## The DD/MM trap
+
+`"%d/%m/%Y"` (day first) looks almost the same, and for many dates it runs
+without a word. When the day is 12 or less, both readings are real dates:
+`03/07/1991` is March 7 one way and July 3 the other. R can't tell which
+was meant, so it returns the wrong date and no warning.
+
+Only days above 12 give it away, as `NA`. That's why the vendor memo is the
+source of truth here, not a guess from a few rows.
+:::
+
+::: {.um-dialogue data-speaker="robert" data-mood="neutral"}
+That trap is why I read the memo before I trust a date.
+
+::: {.um-ask data-id="l4-silent-ddmm"}
+A day-first format runs on this file without an error. Why is that the dangerous kind of mistake?
+
+- [It would make the code run more slowly]{.um-opt data-hint="Speed isn’t the problem. Look at the DD/MM trap box: what does 03/07/1991 turn into?"}
+- [Many dates would quietly become the wrong dates]{.um-opt .is-answer data-reply="Right. A day of 12 or less still makes a real date, just the wrong one. Those births would miss their hospital stay with no warning. The match rate would drop again, and the SMM rate with it, on paper."}
+- [Every date of birth would become NA]{.um-opt data-hint="Only days above 12 turn into NA. The rest become real dates that look fine, which is much harder to spot."}
+:::
+:::
+
+## Step 2: Repair the record numbers {.unnumbered}
+
+The vendor dropped the `MRN-` prefix and the leading zeros, so `H05-1234`
+needs to become `MRN-H05-001234` again. Until the record numbers match,
+those births can't find their stay either, and each one counts as "no SMM."
+The page has already applied Step 1's date repair to `stays_fixed`, so this
+cell only adds the repaired record number, as a column called `mrn_fixed`.
+Run it.
+
+::: {#step2}
+```{webr}
+#| caption: "Step 2: Rebuild the record numbers"
+#| error: false
+  # stays_fixed already holds Step 1's repaired dob
+stays_fixed <- stays_fixed |>
+  mutate(
+      # if_else(): one value where a test is TRUE, another
+      # where it's FALSE. str_starts(): does the text start
+      # with this? str_c(): glue pieces of text together.
+      # str_extract(): pull out the part that fits a pattern.
+      # str_pad(): add zeros on the left, up to six digits.
+
+    mrn_fixed = if_else(
+      str_starts(mrn, "MRN-"),
+      mrn,
+      str_c("MRN-", str_extract(mrn, "H\\d{2}"), "-",
+            str_pad(str_extract(mrn, "\\d+$"), 6, pad = "0"))
+    )
+  )
+
+  # The changed record numbers, before and after.
+  # filter(): keep only the rows that pass a test;
+  # ! means "not"
+
+stays_fixed |>
+  filter(!str_starts(mrn, "MRN-")) |>
+  select(mrn, mrn_fixed) |>
+  slice_head(n = 5)
+```
+:::
+
+Line by line, the `mrn_fixed` repair does this:
+
+- `str_starts(mrn, "MRN-")` asks whether the number is already in the
+  registry's format. If it is, `if_else()` keeps it as it is.
+- Otherwise, `str_extract(mrn, "H\\d{2}")` pulls out the hospital part:
+  `H` and two digits, such as `H05`.
+- `str_extract(mrn, "\\d+$")` pulls out the digits at the end, such as
+  `1234`.
+- `str_pad(..., 6, pad = "0")` puts back the leading zeros until the number
+  has six digits: `001234`.
+- `str_c()` glues the pieces back together: `MRN-` + `H05` + `-` +
+  `001234`.
+
+## Step 3: Make the join assert {.unnumbered}
+
+Every birth should match at most one delivery stay. `relationship =
+"one-to-one"` tells `left_join()` to check that, and to stop if it isn't
+true. Run the cell. The births' dates are parsed too, so both sides of the
+join compare real dates.
+
+::: {#step3}
+```{webr}
+#| caption: "Step 3: Join on the repaired keys"
+#| error: true
+  # Leave out births at a birth center or at home, which
+  # have no hospital stay. c(): combine values into one set;
+  # %in% asks "is it in this set?"
+
+hosp_births <- births |>
+  filter(!facility_id %in% c("BC1", "HOME")) |>
+    # substr() takes the first 4 characters of the date;
+    # as.integer() makes them a number
+  mutate(year = as.integer(substr(birth_date, 1, 4)),
+         mother_dob = as.Date(mother_dob, "%Y-%m-%d"))
+
+  # left_join(): keep every birth; attach its hospital
+  # stay if the keys match. relationship = "one-to-one":
+  # stop with an error if a birth matches two stays
+
+linked <- hosp_births |>
+  left_join(
+    stays_fixed,
+    by = c("facility_id", "mother_mrn" = "mrn_fixed",
+           "mother_dob" = "dob"),
+    relationship = "one-to-one"
+  )
+```
+:::
+
+It stops with an error. That's the join doing its job: some births match
+more than one stay, and without the check they would have been counted
+twice, quietly. The error tells us to look before we trust the result.
+
+## Step 4: Find the duplicates {.unnumbered}
+
+Count the stays that share all three repaired keys, then look at what kind
+of stays they are. A birth matched to two stays would be counted twice in
+the rate.
+
+::: {#step4}
+```{webr}
+#| caption: "Step 4: Stays that share the same keys"
+#| error: false
+  # count(): how many rows share each set of values;
+  # the count goes in a column called n
+dups <- stays_fixed |>
+  count(facility_id, mrn_fixed, dob) |>
+  filter(n > 1)
+dups
+
+  # What kind of stays are they?
+  # semi_join(): keep the stays that have a row in dups
+stays_fixed |>
+  semi_join(dups, by = c("facility_id", "mrn_fixed", "dob")) |>
+  count(stay_type)
+```
+:::
+
+Each duplicated mother has two stays: one antepartum (a hospital stay
+before the delivery) and one delivery. The vendor memo said this too: the
+new platform exports all inpatient stays, not only deliveries. A birth
+belongs with its delivery stay.
+
+::: {.um-fanout data-caption="The repaired keys match, but this mother has two stays" data-button="Keep delivery stays only"}
+| Birth | Stay | Counted as |
+|---|---|---|
+| H05 · MRN-H05-017724 · birth on 2025-04-05 | Delivery stay, admitted 2025-04-04 | 1 birth |
+| H05 · MRN-H05-017724 · birth on 2025-04-05 | Antepartum stay, admitted 2025-03-10 | the same birth again |
+
+**The point:** a join keeps every match. This birth matches two stays, so
+it comes out as two rows. Without a check, it would be counted twice and no
+error would say so.
+
+::: {.um-fanout-fixed}
+**With delivery stays only:** the birth finds one stay, and one row comes
+out. `relationship = "one-to-one"` stays in the join as the check: if a
+birth still found more than one stay, the join would stop with an error
+instead of counting that birth twice.
+:::
+:::
+
+## Step 5: Link the births {.unnumbered}
+
+This is the number the SMM rate depends on: the share of 2025 hospital
+births that now find their hospital stay. Fill in the two blanks: the stay
+type a birth belongs with (Step 4 showed the two kinds), and a column from
+the hospital stay that is `NA` only when a birth found no stay (every
+hospital stay has one: see "Look at the data" above). The repaired tables
+are already built for you.
+
+::: {#step5}
+```{webr}
+#| exercise: level4b
+#| caption: "Step 5: The repaired match rate by year"
+  # Keep one kind of stay, then join as in Step 3
+linked <- hosp_births |>
+  left_join(
+    stays_fixed |> filter(stay_type == "___"),
+    by = c("facility_id", "mother_mrn" = "mrn_fixed",
+           "mother_dob" = "dob"),
+    relationship = "one-to-one"
+  )
+
+  # group_by(): do the next step separately for each year
+  # summarise(): one row per year. is.na(): TRUE where a
+  # value is missing (NA); the ! in front flips it.
+  # mean(): the share of TRUE values, from 0 to 1
+
+linked |>
+  group_by(year) |>
+  summarise(match = mean(!is.na(___)))
+```
+:::
+
+```{webr}
+#| exercise: level4b
+#| setup: true
+  # Rebuilt for this exercise: stays_fixed with the repaired dob and
+  # mrn_fixed (Steps 1 and 2), and hosp_births without the birth center and
+  # home births, with year and a Date mother_dob (Step 3).
+
+stays_fixed <- load_case_file("discharges.csv") |>
+  mutate(
+    dob = coalesce(as.Date(mother_dob, "%Y-%m-%d"),
+                   as.Date(mother_dob, "%m/%d/%Y")),
+    mrn_fixed = if_else(
+      str_starts(mrn, "MRN-"),
+      mrn,
+      str_c("MRN-", str_extract(mrn, "H\\d{2}"), "-",
+            str_pad(str_extract(mrn, "\\d+$"), 6, pad = "0"))
+    )
+  )
+hosp_births <- load_case_file("births.csv") |>
+  filter(!facility_id %in% c("BC1", "HOME")) |>
+  mutate(year = as.integer(substr(birth_date, 1, 4)),
+         mother_dob = as.Date(mother_dob, "%Y-%m-%d"))
+```
+
+```{webr}
+#| exercise: level4b
+#| check: true
+code <- paste(.user_code, collapse = "\n")
+res <- .result
+  # Read the tables from the setup environment, so reassigning them
+  # can't move the target.
+ref_stays <- get("stays_fixed", envir = .envir_prep)
+ref_births <- get("hosp_births", envir = .envir_prep)
+expected <- ref_births |>
+  left_join(
+    ref_stays |> filter(stay_type == "delivery"),
+    by = c("facility_id", "mother_mrn" = "mrn_fixed",
+           "mother_dob" = "dob"),
+    relationship = "one-to-one"
+  ) |>
+  group_by(year) |>
+  summarise(match = mean(!is.na(stay_id))) |>
+  arrange(year)
+
+same <- function(a, b) {
+  isTRUE(all.equal(as.data.frame(arrange(a, year))[c("year", "match")],
+                   as.data.frame(b), check.attributes = FALSE))
+}
+
+  # A leftover ___ never gets here: quarto-live's parse check catches it first.
+if (grepl("stay_type\\s*==\\s*[\"']antepartum[\"']", code)) {
+  list(correct = FALSE,
+       message = "Antepartum stays happen before the delivery. Each birth links to its delivery stay.")
+} else if (!is.data.frame(res) || nrow(res) != 2) {
+  list(correct = FALSE,
+       message = "Your result should be a table with two rows, one for each year. Keep the group_by(year) line.")
+} else if (!all(c("year", "match") %in% names(res))) {
+  list(correct = FALSE,
+       message = "Keep the column names year and match, so the table reads the same as the scaffold.")
+} else if (same(res, mutate(expected, match = 1 - match))) {
+  list(correct = FALSE,
+       message = "You've computed the share that didn't match. Check the ! in front of is.na().")
+} else if (same(res, expected) && grepl("smm_flag", code, fixed = TRUE)) {
+  list(correct = TRUE,
+       message = "That works: smm_flag is also NA for unmatched rows. stay_id is the clearer flag, though, because every hospital stay has one.")
+} else if (same(res, expected)) {
+  list(correct = TRUE,
+       message = "Correct! The join passed its one-to-one check, and 2025 links about as well as 2024 now.")
+} else if (all(res$match < 0.05)) {
+  list(correct = FALSE,
+       message = "Almost nothing matched. Check the stay type: it's written in lowercase in the stay_type column.")
+} else {
+  list(correct = FALSE,
+       message = "Not quite. Keep only delivery stays, and fill the second blank with a column that is NA only when a birth found no hospital stay.")
+}
+```
+
+::: {.solution exercise="level4b"}
+::: {.callout-tip collapse="false"}
+## Solution
+
+```r
+linked <- hosp_births |>
+  left_join(
+    stays_fixed |> filter(stay_type == "delivery"),
+    by = c("facility_id", "mother_mrn" = "mrn_fixed",
+           "mother_dob" = "dob"),
+    relationship = "one-to-one"
+  )
+linked |>
+  group_by(year) |>
+  summarise(match = mean(!is.na(stay_id)))
+```
+:::
+:::
+
+## The same three births, repaired {.unnumbered}
+
+In Level 1, the third birth found no stay: its record number and date of
+birth were written the new way. With the repaired keys, all three link.
+
+::: {.um-linkage data-caption="The same three births, joined on the repaired keys"}
+| Birth record | Hospital stay | Status |
+|---|---|---|
+| AB24-000003<br>MRN-H02-062375<br>DOB 1989-05-23 | ST24-0000005<br>MRN-H02-062375<br>DOB 1989-05-23 | ✓ Matched |
+| AB24-000008<br>MRN-H03-051433<br>DOB 1993-01-09 | ST24-0000015<br>MRN-H03-051433<br>DOB 1993-01-09 | ✓ Matched |
+| AB25-000098<br>MRN-H05-030852<br>DOB 1999-09-22 | ST25-0000082<br>MRN-H05-030852<br>DOB 1999-09-22 | ✓ Matched |
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 1
+
+Make both keys identical before joining. Should a birth ever match two
+stays?
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 2
+
+`str_pad()` restores zeros; `as.Date()` with an explicit format returns NA
+instead of guessing.
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 3
+
+The full pipeline, with the date format and the stay type left blank:
+
+```r
+stays_fixed <- stays |>
+  mutate(
+    dob = coalesce(as.Date(mother_dob, "%Y-%m-%d"),
+                   as.Date(mother_dob, "___")),
+    mrn_fixed = if_else(
+      str_starts(mrn, "MRN-"),
+      mrn,
+      str_c("MRN-", str_extract(mrn, "H\\d{2}"), "-",
+            str_pad(str_extract(mrn, "\\d+$"), 6, pad = "0"))
+    )
+  )
+
+linked <- hosp_births |>
+  left_join(
+    stays_fixed |> filter(stay_type == "___"),
+    by = c("facility_id", "mother_mrn" = "mrn_fixed",
+           "mother_dob" = "dob"),
+    relationship = "one-to-one"
+  )
+linked |>
+  group_by(year) |>
+  summarise(match = mean(!is.na(stay_id)))
+```
+:::
+
+The `match` column is a proportion: 0.25 would mean 25%.
+
+::: {.um-report data-level="4" data-evidence="Repaired 2025 match rate: {answer}%" data-badge="Link Smith"}
+What is the repaired 2025 match rate, rounded to a whole percent?
+
+::: {.um-where}
+Run the Solution in Step 5. The answer is the `match` value in the 2025
+row, as a whole percent.
+:::
+:::
+
+::: {.um-on-solve data-level="4"}
+::: {.um-dialogue data-speaker="robert" data-mood="wry"}
+The repaired 2025 match rate, in percent: [?]{.um-answer data-level="4"}.
+That's back in line with 2024, and this time the join checks its own work.
+
+If a birth ever finds two stays again, it stops and says so, instead of
+quietly counting her twice. That's my favorite kind of join: one that
+complains.
+:::
+
+::: {.callout-note .um-lesson icon="false"}
+## Field lesson: Make joins assert
+
+A join that runs is not the same as a join that's right. Tell it what you
+expect, and let it stop when that's not true:
+
+- `relationship = "one-to-one"` makes `left_join()` stop with an error if
+  a row matches more than one row on the other side.
+- Write the date format out: `as.Date(x, "%m/%d/%Y")`. A value that doesn't
+  fit becomes `NA`, which you can count.
+- `as.Date()` with no format guesses from the first value and uses that
+  guess for the whole column. `as.Date("03/07/1991")` gives a date in the
+  year 3, with no warning.
+:::
+
+::: {.um-next data-href="level-5.html" data-label="Level 5: Report to the Director"}
+:::
+:::
+
+::: {.um-board}
+:::
+
+::: {.um-prevnext}
+- Previous: [Level 3: Inspect the Keys](level-3.qmd){.um-pn-prev}
+- Next: [Level 5: Report to the Director](level-5.qmd){.um-pn-next}
+:::

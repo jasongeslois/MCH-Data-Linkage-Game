@@ -1,0 +1,12 @@
+"facility_id","facility_name","region","level","bundle_participant","ld_closed_date"
+"H01","North Coast Regional Hospital","North Coast","III",TRUE,NA
+"H02","Atlantis University Medical Center","Harbor","IV",FALSE,NA
+"H03","Bay Road General Hospital","Harbor","II",TRUE,NA
+"H04","Cedar Valley Regional Hospital","Central Valley","III",FALSE,NA
+"H05","Saltmarsh Community Hospital","East Shore","II",FALSE,NA
+"H06","East Shore Medical Center","East Shore","II",TRUE,NA
+"H07","Atlantis Central Hospital","Central Valley","IV",FALSE,NA
+"H08","South Coast Hospital","South Coast","II",FALSE,NA
+"H09","Willow Creek Community Hospital","Upland","I",FALSE,"2025-03-31"
+"BC1","Tidewater Birth Center","Harbor",NA,FALSE,NA
+"HOME","Home birth",NA,NA,FALSE,NA

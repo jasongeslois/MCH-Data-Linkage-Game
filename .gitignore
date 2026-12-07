@@ -1,0 +1,13 @@
+data-raw/answers.local.json
+_site/
+.quarto/
+*_files/
+_dev/
+.superpowers/
+.venv/
+__pycache__/
+.Rhistory
+
+/.quarto/
+**/*.quarto_ipynb
+.claude/

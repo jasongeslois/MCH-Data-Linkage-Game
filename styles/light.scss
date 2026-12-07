@@ -1,0 +1,30 @@
+/*-- scss:defaults --*/
+// Atlantis palette (navy #1B2A41, teal #2A9D8F, amber #E9A23B, cream #F4EBD9).
+// All text/background pairs meet WCAG AA (4.5:1+). Ratios are WCAG relative
+// luminance, measured against body-bg #FBF7EE.
+$body-bg:        #fbf7ee;   // warm cream
+$body-color:     #1b2a41;   // navy                (13.5:1 on body-bg)
+$primary:        #1f6f66;   // deep teal           (5.6:1)
+$secondary:      #4f5d70;   // slate               (6.3:1)
+$info:           #1f5f8b;   // (6.4:1)
+$success:        #1f6f66;
+$warning:        #8a5a00;   // dark amber          (5.5:1)
+$danger:         #a3322a;   // (6.4:1)
+$link-color:     $primary;
+$font-family-sans-serif: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+$web-font-path: "";   // bootswatch default imports Google Fonts; fonts are self-hosted instead
+$font-size-base: 1.05rem;
+$line-height-base: 1.6;
+
+/*-- scss:rules --*/
+// Atkinson Hyperlegible is self-hosted: @font-face lives in game/game.css.
+
+// Clear, visible keyboard focus everywhere
+:focus-visible {
+  outline: 3px solid $warning !important;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

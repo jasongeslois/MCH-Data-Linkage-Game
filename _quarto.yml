@@ -1,0 +1,37 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - levels/level-1.qmd
+    - levels/level-2.qmd
+    - levels/level-3.qmd
+    - levels/level-4.qmd
+    - levels/level-5.qmd
+    - ending.qmd
+  resources:
+    - game/
+    - data/
+    # Quarto copies a project-root .venv into _site/ unless excluded.
+    - "!.venv"
+
+website:
+  page-footer: "All data, places, organizations and people in this game are fictional and synthetic."
+
+format:
+  live-html:
+    theme:
+      light: [cosmo, styles/light.scss]
+      dark: [darkly, styles/dark.scss]
+    respect-user-color-scheme: true
+    # Code colors, one per role. Quarto builds the static-block colors and the
+    # variables the code editors read from these two files (ratios: game.css).
+    highlight-style:
+      light: styles/code-light.theme
+      dark: styles/code-dark.theme
+    css: game/game.css
+    include-after-body: game/scripts.html
+    toc: false
+    smooth-scroll: false
+    anchor-sections: true
+    lang: en

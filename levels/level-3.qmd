@@ -1,0 +1,478 @@
+---
+title: "Level 3: Inspect the Keys"
+subtitle: "Compare one mother's records in both systems, then count how many keys changed format."
+engine: knitr
+webr:
+  packages:
+    - dplyr
+    - stringr
+resources:
+  - ../data/births.csv
+  - ../data/discharges.csv
+---
+
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+
+```{webr}
+#| include: false
+  # Case files are copied into the browser's R session when the page loads.
+  # Look in the places quarto-live may put them, and explain plainly if the
+  # download failed.
+
+load_case_file <- function(name) {
+  paths <- c(file.path("..", "data", name), file.path("data", name), name)
+  found <- paths[file.exists(paths)]
+  if (length(found) == 0) {
+    stop("Case file not found: ", name,
+         ". Reload the page; if it keeps happening, tell the presenter.",
+         call. = FALSE)
+  }
+  read.csv(found[1], stringsAsFactors = FALSE, na.strings = "") |>
+    as_tibble()
+}
+
+  # Step 3 (shown once the report is solved or skipped) may be run before
+  # any other cell. Load the tables on first use; running a cell that loads
+  # them replaces them with the same tables.
+
+delayedAssign("births", load_case_file("births.csv"))
+delayedAssign("stays", load_case_file("discharges.csv"))
+```
+
+::: {.um-hud data-level="3"}
+:::
+
+::: {.um-banner data-level="3"}
+:::
+
+::: {.um-sofar}
+**The story so far:** The draft release says SMM fell by half from 2024 to
+2025. Earlier levels found that far fewer 2025 hospital births linked to
+their hospital stay, and that the missing links come from a few hospitals
+that moved to the new AHDS platform at the start of 2025 (AHDS is the
+state's hospital discharge system).
+
+**What you're looking for now:** why those births don't find their hospital
+stay. Every birth that doesn't link counts as "no SMM," which pulls the
+rate down.
+
+**New terms:**
+
+- **key:** a column a join matches on. This join has three: the hospital
+  (`facility_id`), the mother's MRN and her date of birth.
+- **date format:** the way a date is written. 2025-03-02 (YYYY-MM-DD) and
+  03/02/2025 (MM/DD/YYYY) are the same day in two formats.
+:::
+
+::: {.um-dialogue data-speaker="brian" data-mood="impatient"}
+Could it just be that coding changed? New diagnosis codes, fewer cases
+counted as severe.
+
+Can we say that and move on?
+:::
+
+::: {.um-dialogue data-speaker="jessica" data-mood="neutral"}
+I have the vendor's release notes for the new platform right here.
+
+But before we read anyone's notes, let's look at one real record.
+:::
+
+::: {.um-dialogue data-speaker="linda" data-mood="neutral"}
+Agreed. Pick one mother and compare her field by field.
+
+If her two records don't agree, the join can't link them.
+:::
+
+## Case file 03: one mother, two records {.unnumbered}
+
+::: {.um-viewer data-title="RECORD VIEWER · CASE FILE 03"}
+::: {.um-record-pair}
+::: {.um-record}
+[Birth registry]{.um-record-title}
+
+Hospital (`facility_id`)
+:   H05
+
+Record number (`mother_mrn`)
+:   [MRN-H05-001234]{.um-nowrap}
+
+Date of birth (`mother_dob`)
+:   [1991-03-07]{.um-nowrap}
+
+Event
+:   Birth, [2025-03-02]{.um-nowrap}
+:::
+
+::: {.um-record}
+[AHDS discharge]{.um-record-title}
+
+Hospital (`facility_id`)
+:   H05
+
+Record number (`mrn`)
+:   [H05-1234]{.um-mismatch}
+
+Date of birth (`mother_dob`)
+:   [03/07/1991]{.um-mismatch}
+
+Event
+:   Delivery stay, [2025-03-01]{.um-nowrap}
+:::
+:::
+
+::: {.um-keycompare}
+::: {.um-kc-chars data-label="Record number: the characters only one system writes"}
+- Birth registry: [MRN-H05-001234]{.um-kc-value}
+- AHDS discharge: [H05-1234]{.um-kc-value}
+:::
+
+::: {.um-kc-parts data-label="Date of birth: the same three parts, in a different order"}
+- Birth registry: [1991-03-07]{.um-kc-value data-parts="year month day"}
+  (year, month, day)
+- AHDS discharge: [03/07/1991]{.um-kc-value data-parts="month day year"}
+  (month, day, year)
+:::
+
+**The point:** a join compares the stored text exactly. The boxes with a
+solid orange border are characters only one system writes, and the colors
+show the same date parts in a different order. Nothing about the mother
+changed.
+:::
+
+Same hospital, same mother, same birthday. But a join compares keys exactly
+as they are stored, and two of the three keys are written differently.
+:::
+
+## Look at the data {.unnumbered}
+
+Before pulling up both records, see how each table stores the three keys.
+Click **Run Code**, or press **Ctrl+Enter** (**Cmd+Enter** on a Mac) in
+the cell.
+
+::: {#look}
+```{webr}
+#| caption: "Look at the data: hospital stays, and the keys in both tables"
+  # load_case_file(): read a case file from this page
+births <- load_case_file("births.csv")
+stays  <- load_case_file("discharges.csv")
+
+  # glimpse(): list each column, its type and first values
+glimpse(stays)
+
+  # |> passes the result on to the next line
+  # select(): keep only the columns named
+  # head(): the first few rows
+
+births |>
+  select(facility_id, mother_mrn, mother_dob) |>
+  head(3)
+stays |>
+  select(facility_id, mrn, mother_dob) |>
+  head(3)
+```
+
+Notice that the record number is `mother_mrn` in the birth registry and
+`mrn` in the discharge file, and that both tables call the date of birth
+`mother_dob`. The first discharge rows are from 2024 (see `admit_date`),
+and in the rows shown, both tables write the keys the same way.
+:::
+
+## Step 1: Pull up both records {.unnumbered}
+
+If one mother's two records don't agree on all three keys, the join can't
+link her birth to her hospital stay. Run this cell. It finds the showcase
+mother in each table and keeps the three keys, one row per system.
+
+::: {#step1}
+```{webr}
+#| caption: "Step 1: The showcase mother in both systems"
+#| error: false
+births <- load_case_file("births.csv")
+stays  <- load_case_file("discharges.csv")
+
+registry <- births |>
+    # filter(): keep only the rows that pass a test;
+    # == asks "is it exactly the same?"
+  filter(mother_mrn == "MRN-H05-001234") |>
+    # mrn = mother_mrn renames the column, so both
+    # rows use the same names
+  select(facility_id, mrn = mother_mrn, mother_dob)
+
+ahds <- stays |>
+  filter(mrn == "H05-1234") |>
+  select(facility_id, mrn, mother_dob)
+
+  # bind_rows(): stack the two rows in one table;
+  # .id adds a column naming each row's system
+bind_rows(registry = registry, ahds = ahds,
+          .id = "system")
+```
+:::
+
+The hospital matches. The record number lost its `MRN-` prefix and its
+leading zeros, and the date of birth is now month, day, year. Is that one
+odd record, or a pattern?
+
+::: {.um-dialogue data-speaker="robert" data-mood="neutral"}
+One record that doesn't match could be a typo. If the new system writes
+every record this way, that's a different problem.
+
+::: {.um-ask data-id="l3-changed-key"}
+Say a hospital's new system writes every mother's date of birth as
+MM/DD/YYYY. What happens to that hospital's births in the join?
+
+- [They still link, because both are dates of birth]{.um-opt data-hint="A join doesn’t read dates the way a person does. It compares the stored text, and 03/07/1991 isn’t the same text as 1991-03-07."}
+- [Only the births with SMM fail to link]{.um-opt data-hint="A key’s format doesn’t depend on whether a mother had SMM. Every record from that hospital goes through the same system."}
+- [They fail to link, so they count as "no SMM"]{.um-opt .is-answer data-reply="Right. As stored, the keys don’t match, so those births find no hospital stay. Any SMM they had drops out of the rate."}
+:::
+:::
+
+::: {.callout-note .um-explainer icon="false"}
+## Reading the pattern
+
+A regular expression describes what a piece of text looks like.
+`str_detect()` returns `TRUE` when the text fits the pattern. Here is
+`^\d{2}/\d{2}/\d{4}$`, piece by piece:
+
+- `^` the start of the text
+- `\d{2}` two digits (the month)
+- `/` a slash
+- `\d{2}` two digits (the day)
+- `/` another slash
+- `\d{4}` four digits (the year)
+- `$` the end of the text
+
+So `"03/07/1991"` fits, and `"1991-03-07"` doesn't.
+
+Inside an R string, a backslash starts an escape such as `\n`. To pass the
+regex a real backslash, R needs two: the pattern is written
+`"^\\d{2}/\\d{2}/\\d{4}$"`.
+:::
+
+## Step 2: How many keys changed? {.unnumbered}
+
+Every 2025 discharge record with an MM/DD/YYYY birth date is one the join
+can't match to a registry birth as written. Fill in the blank with the
+column that holds the mother's date of birth. The code keeps the 2025
+discharge records, then counts the dates written as MM/DD/YYYY.
+
+::: {#step2}
+```{webr}
+#| exercise: level3
+#| caption: "Step 2: 2025 discharge records with MM/DD/YYYY birth dates"
+stays |>
+    # substr(): the first 4 characters of the date,
+    # which is the year
+  filter(substr(admit_date, 1, 4) == "2025") |>
+    # summarise(): one row of results.
+    # str_detect(): TRUE where the text fits the
+    # pattern; sum() counts the TRUE values
+  summarise(
+    n_mmdd = sum(str_detect(___, "^\\d{2}/\\d{2}/\\d{4}$"))
+  )
+```
+:::
+
+```{webr}
+#| exercise: level3
+#| setup: true
+stays <- load_case_file("discharges.csv")
+```
+
+```{webr}
+#| exercise: level3
+#| check: true
+code <- paste(.user_code, collapse = "\n")
+res <- .result
+  # Read stays from the setup environment, so reassigning it
+  # can't move the target.
+ref <- get("stays", envir = .envir_prep)
+dob_2025 <- ref$mother_dob[substr(ref$admit_date, 1, 4) == "2025"]
+expected <- sum(str_detect(dob_2025, "^\\d{2}/\\d{2}/\\d{4}$"))
+
+detect_calls <- function(pattern) {
+  grepl(paste0("str_detect\\(\\s*", pattern), code)
+}
+
+  # A leftover ___ never gets here: quarto-live's parse check catches it first.
+if (!is.data.frame(res) || !"n_mmdd" %in% names(res) || nrow(res) != 1) {
+  list(correct = FALSE,
+       message = "Your result should be a one-row summary with an n_mmdd column. Keep the summarise() line.")
+} else if (detect_calls("[\"']")) {
+  list(correct = FALSE,
+       message = "Drop the quotes around the column name. In str_detect(), a quoted name is a fixed piece of text, not the column.")
+} else if (detect_calls("mrn\\b")) {
+  list(correct = FALSE,
+       message = "That column holds record numbers; the date of birth is in mother_dob.")
+} else if (isTRUE(res$n_mmdd[[1]] == expected)) {
+  list(correct = TRUE,
+       message = "Correct! Every one of these birth dates is written MM/DD/YYYY, so a plain join can't match them to the registry's YYYY-MM-DD dates.")
+} else if (detect_calls("(admit_date|discharge_date)\\b")) {
+  list(correct = FALSE,
+       message = "That column holds the dates of the hospital stay. The question is about the mother's date of birth.")
+} else {
+  list(correct = FALSE,
+       message = "Not quite. Keep the filter() line and the pattern as written, and fill in the column that holds the mother's date of birth.")
+}
+```
+
+::: {.solution exercise="level3"}
+::: {.callout-tip collapse="false"}
+## Solution
+
+```r
+stays |>
+  filter(substr(admit_date, 1, 4) == "2025") |>
+  summarise(
+    n_mmdd = sum(str_detect(mother_dob, "^\\d{2}/\\d{2}/\\d{4}$"))
+  )
+```
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 1
+
+The blank is a column in `stays`. Look at the column names in the Look at
+the data output.
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 2
+
+`str_detect()` returns TRUE/FALSE; `sum()` counts them.
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 3
+
+Put the column that holds the mother's date of birth in the blank:
+
+```r
+stays |>
+  filter(substr(admit_date, 1, 4) == "2025") |>
+  summarise(
+    n_mmdd = sum(str_detect(___, "^\\d{2}/\\d{2}/\\d{4}$"))
+  )
+```
+:::
+
+::: {.um-report data-level="3" data-evidence="{answer} discharge records in 2025 use MM/DD/YYYY birth dates" data-badge="Key Reader" inputmode="numeric"}
+How many 2025 discharge records store the date of birth as MM/DD/YYYY?
+
+::: {.um-where}
+Run the Solution in Step 2. The answer is the single number it prints,
+`n_mmdd`.
+:::
+:::
+
+::: {.um-on-solve data-level="3"}
+::: {.um-dialogue data-speaker="robert" data-mood="aha"}
+2025 discharge records with MM/DD/YYYY birth dates:
+[?]{.um-answer data-level="3"}. And it's not only the dates.
+
+The new platform also strips the `MRN-` prefix and the leading zeros:
+MRN-H05-001234 goes out as H05-1234. Both keys changed at once, so the
+join can't find these mothers.
+
+That explains the missing links. Brian's coding theory is still on the
+board, though, so let's test it too.
+:::
+
+## Step 3: Did coding change? {.unnumbered}
+
+Brian's theory says fewer severe cases are being coded. If that were true,
+SMM would fall even among the births that do link to their delivery stay.
+
+This cell is **a preview of Level 4's repair**. You don't need to follow
+every line yet: Level 4 builds it step by step. Just run it and read the
+two rates.
+
+::: {#step3}
+```{webr}
+#| caption: "Step 3: SMM among linked delivery stays (a preview of Level 4's repair)"
+#| error: false
+  # Preview: rebuild the AHDS keys in the
+  # registry's format, then join
+fixed <- stays |>
+  filter(stay_type == "delivery") |>
+    # mutate(): change or add columns
+  mutate(
+      # if_else(): one value where a test is TRUE, another
+      # where it's FALSE. str_starts(): does the text start
+      # with this? str_c(): glue pieces of text together.
+      # str_extract(): pull out the part that fits a pattern.
+      # str_pad(): add zeros on the left, up to six digits.
+
+    mrn = if_else(
+      str_starts(mrn, "MRN-"),
+      mrn,
+      str_c("MRN-", str_extract(mrn, "H\\d{2}"), "-",
+            str_pad(str_extract(mrn, "\\d+$"), 6, pad = "0"))
+    ),
+      # as.Date(): read text as a date in the format given.
+      # coalesce(): keep the first result that isn't NA,
+      # so both formats work
+
+    mother_dob = coalesce(
+      as.Date(mother_dob, "%Y-%m-%d"),
+      as.Date(mother_dob, "%m/%d/%Y")
+    )
+  )
+
+births |>
+  mutate(year = substr(birth_date, 1, 4),
+         mother_dob = as.Date(mother_dob, "%Y-%m-%d")) |>
+    # inner_join(): keep only the births that
+    # found a delivery stay
+  inner_join(
+    fixed,
+    by = c("facility_id", "mother_mrn" = "mrn", "mother_dob")
+  ) |>
+    # group_by(): do the next step separately
+    # for each year
+  group_by(year) |>
+    # mean() of the 0/1 SMM flag is the share
+    # with SMM; times 10000 makes it per 10,000,
+    # and round() gives a whole number
+  summarise(smm_per_10k = round(mean(smm_flag) * 10000))
+```
+:::
+
+Among the births that link, the SMM rate is about the same in 2024 and
+2025. The rate is flat, so a coding change doesn't explain the drop.
+
+::: {.um-dialogue data-speaker="brian" data-mood="gracious"}
+So it's not coding. The births are there; they just didn't link.
+
+I'll hold the draft until you've fixed the join.
+:::
+
+::: {.callout-note .um-lesson icon="false"}
+## Field lesson: Read your keys
+
+Formats are part of the data contract. A join compares keys exactly as they
+are stored, so `"1991-03-07"` and `"03/07/1991"` don't match, even though
+they're the same day. Before you join two systems, look at a few real
+records side by side and count how many keys follow each format.
+:::
+
+::: {.callout-note .um-explainer icon="false"}
+## Live session ends here
+
+Levels 4 and 5 are take-home. In Level 4 you repair the keys and make the
+join check itself; in Level 5 you report the corrected number. Your
+progress stays in this browser, so you can pick up where you left off.
+:::
+
+::: {.um-next data-href="level-4.html" data-label="Level 4: Repair the Link"}
+:::
+:::
+
+::: {.um-board}
+:::
+
+::: {.um-prevnext}
+- Previous: [Level 2: Who Didn't Match?](level-2.qmd){.um-pn-prev}
+- Next: [Level 4: Repair the Link](level-4.qmd){.um-pn-next}
+:::

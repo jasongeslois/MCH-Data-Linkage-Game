@@ -1,0 +1,93 @@
+---
+pagetitle: "THE UNMATCHED: An Atlantis Data Linkage Case"
+---
+
+::: {.um-title}
+# THE UNMATCHED: An Atlantis Data Linkage Case {.unnumbered .unlisted}
+
+An R learning game about Title V maternal health data
+:::
+
+::: {.um-menubar}
+:::
+
+::: {.um-intro}
+
+## The case {.unnumbered}
+
+You are an analyst at the Atlantis Bureau of Family Health. The state's
+Title V five-year needs assessment is due in three weeks, and severe
+maternal morbidity (SMM) is one of the measures in it.
+
+The bureau gets its SMM rate by linking the Atlantis Birth Registry to the
+Atlantis Hospital Discharge System (AHDS). This year's run shows the 2025
+rate at about half of the 2024 rate, and Communications has already drafted
+a headline.
+
+Before that number goes anywhere, the Director wants it reproduced and
+checked. Your job is to find out whether the drop is real, using R.
+
+## How to play {.unnumbered}
+
+- **Dialogue:** press **Next ▶** to read each line of a conversation.
+- **Code cells:** edit the code if you like, then click **Run Code**, or
+  press **Ctrl+Enter** (**Cmd+Enter** on a Mac) inside the cell.
+- **Blanks:** replace `___` with the right column or function. Hints open
+  one at a time, and **Show Solution** fills in the answer if you're stuck.
+- **Report to the Director:** type what your code found (a number, or a
+  list of IDs) and press **Report ▶**. A correct report earns a badge and
+  updates the case board.
+- **Stuck on a report?** After two wrong tries, the report box says where
+  to look for the answer. After three wrong tries, a **Skip and continue**
+  button appears. It opens the rest of the level; skipped levels earn no
+  badge and keep the case open. You can still report the answer later to
+  earn the badge.
+- **Questions:** some conversations end with a question and three choices.
+  A wrong pick shows a hint, and you try again. The questions help you think
+  the case through; they don't affect your score.
+- **Presenter view:** the button in the bar at the top of each level makes
+  the text larger for screen sharing. While it is on, **N** and **P** step to
+  the next and previous section.
+- **Moving between levels:** the row of links near the top of every page
+  (**Title**, **1** to **5**, **Ending**) opens any page at any time. A
+  filled square is a solved level and a dashed one a skipped level. Each
+  level also ends with links to the previous and the next level.
+
+Your progress is saved in this browser only. **Reset** in the top bar
+clears it.
+
+## Levels {.unnumbered}
+
+Levels 1 to 3 are played together in the live session. Levels 4 and 5 are
+take-home: finish them at your own pace.
+
+::: {.um-levels}
+1. [Level 1: Recreate the Number](levels/level-1.qmd) · Live
+2. [Level 2: Who Didn't Match?](levels/level-2.qmd) · Live
+3. [Level 3: Inspect the Keys](levels/level-3.qmd) · Live
+4. [Level 4: Repair the Link](levels/level-4.qmd) · Take-home
+5. [Level 5: Report to the Director](levels/level-5.qmd) · Take-home
+:::
+
+After Level 5: [Closing the case](ending.qmd).
+
+## Privacy {.unnumbered}
+
+R runs in your browser. Your code and answers never leave your device.
+The first time a level opens, your browser downloads webR (R for the web)
+and a few R packages from their public servers.
+
+## About the data {.unnumbered}
+
+Every record in this game is synthetic, made by a script. The State of
+Atlantis, its agencies, hospitals and people are fictional, and none of the
+rates are real SMM estimates.
+
+::: {.um-start}
+[Start Level 1 ▶](levels/level-1.qmd){.um-btn .um-start-link}
+
+The first load takes about a minute while R downloads. If you're following
+along, open Level 1 now so it's ready when we start.
+:::
+
+:::

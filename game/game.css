@@ -1,0 +1,1207 @@
+/* =============================================================================
+ * The Unmatched: game-feel styles
+ * Retro surfaces use a fixed dark navy "console" palette in both light and
+ * dark themes, so contrast is guaranteed (WCAG relative-luminance ratios):
+ *   cream ink #F4EBD9 on console #1B2A41 ... 12.2:1
+ *   amber #E9A23B on console .............. 6.7:1
+ *   button ink #1B2A41 on amber ........... 6.7:1
+ *   muted #C3CBD6 on console .............. 8.8:1 (8.83, verified; AA needs 4.5)
+ *   cream on console-2 #27395A ............ 9.7:1
+ *   muted on console-2 .................... 7.1:1
+ *   amber on console-2 .................... 5.3:1
+ * Task 6 showpieces (text >= 4.5:1, non-text marks >= 3:1):
+ *   Record Viewer (screen #0C1420, center #13213A):
+ *     phosphor #D8E2EE ........... 14.1 / 12.2   teal title #2A9D8F on #0C1420 ... 5.6
+ *     code colors: see "Code colors" below      table header teal on #13213A .. 4.8
+ *     circle ring #E9A23B (3:1) ... 8.5 / 7.4    mismatch box #F0883E (3:1) 7.3 / 6.4
+ *     table rules #5E7594 (3:1) ... 3.9 / 3.4
+ *   Light surfaces: circle ring #9A5B00 on cream 4.6, on white 5.4;
+ *     mismatch box #B4471A on cream 4.6, on white 5.4
+ *   Navy surfaces (dialogue, report, cards): ring #E9A23B 6.7 (5.3 on #27395A);
+ *     mismatch #F0883E 5.7 (4.6 on #27395A)
+ *   Linkage strips: navy #1B2A41 on cream #F4EBD9 ...... 12.2
+ *     strip tag #5B6B80 on cream ....................... 4.6
+ *     matched cap #2B5EA7 on cream (3:1) ............... 5.4
+ *     unmatched stripes #B4471A on cream (3:1) ......... 4.6
+ *     matched line #5B9BEA on navy (3:1) ............... 5.0; chip text navy on it 5.0
+ *     broken line #F0883E on navy (3:1) ................ 5.7; chip text navy on it 5.7
+ *   Sticky notes: navy on #F7E7A6 11.7, on #CFE8E4 11.2, on #F2D2C0 10.2;
+ *     struck-note frame #B4471A (3:1) 4.4 / 4.2 / 3.8
+ *   Pinned photo: the art is the print; caption cream on the navy board 12.2;
+ *     pin #C7372F (decorative)
+ *   Dark-page banner edge: slate #9FB4C7 on body-bg #141C2B 8.0 (3:1)
+ *   Title h1 and subtitle use the page theme colors (Bootstrap body text).
+ * Teaching pictures (navy panel #1B2A41 in both themes; key comparison on the
+ * Record Viewer screen #0C1420, center #13213A):
+ *   Births bar: segment fills on the panel (3:1): amber #E9A23B 6.7, blue
+ *     #5B9BEA 5.0, stripes orange #F0883E 5.7 and cream 12.2; segment text
+ *     navy on amber 6.7, on blue 5.0, on the cream chip 12.2. Amber next to
+ *     blue is only 1.3, so a navy gap divides the segments, the amber one
+ *     comes first and is labeled "SMM" where the label fits, and the
+ *     not-linked one is striped. A segment has no minimum width, so the
+ *     widths always keep their order. Year labels and legend cream 12.2;
+ *     caption and "The point:" amber 6.7.
+ *   Key comparison: characters phosphor #D8E2EE 14.1 / 12.2; box rule
+ *     #5E7594 (3:1) 3.9 / 3.4, also dashed for an empty box; extra
+ *     character and its solid 2px box orange #F0883E 7.3 / 6.4; row labels
+ *     #7FD6C9 10.9 / 9.5; sub-heads muted #C3CBD6 11.3 / 9.8; chip text and
+ *     the chip's Y / M / D letter navy on amber 6.7, on teal #3DBEAE 6.3, on
+ *     blue #5B9BEA 5.0 (the letter, not the color alone, tells month from
+ *     day); "The point:" amber 8.5 / 7.4.
+ *   One birth, two stays: strips navy on cream 12.2, tag #5B6B80 4.6, cap
+ *     #2B5EA7 (3:1) 5.4, extra-stay stripes #B4471A (3:1) 4.6; filtered-out
+ *     strip #4A5568 on #E3DCCB 5.5 with a cream-on-navy label 12.2; lines
+ *     blue #5B9BEA 5.0 and dashed orange #F0883E 5.7 (3:1); table text cream
+ *     12.2, header teal #3DBEAE 6.3, extra row orange 5.7, rules #7C93B3
+ *     (3:1) 4.6; count line cream 12.2, its result orange 5.7 or teal
+ *     #3DBEAE 6.3; inline code amber on #27395A 5.3.
+ * Code colors: one color per role on each kind of background, the same in
+ * static blocks and in the editors. The page colors live in
+ * styles/code-light.theme and styles/code-dark.theme (Quarto builds the
+ * static-block rules and the editors' --quarto-hl-* variables from them);
+ * the Record Viewer's are the --um-code-* variables on .um-viewer and must
+ * match the dark theme (tests/py/test_code_fences.py checks that). Ratios
+ * are rounded down. Keywords use the argument-name color and are bold;
+ * viewer comments are also italic. Text that is not R code (the vendor
+ * memo, printed output) stays one plain color.
+ *   Light page: editor #FBF7EE / its current-line band #F0F0E7 / static
+ *   block #EFF0EF / static block in the date-format table #E9EDEC /
+ *   selected text in an editor #E0E6F2
+ *     plain names #1B2A41 ......... 13.5 / 12.6 / 12.6 / 12.2 / 11.5
+ *     comment #5C6675 .............  5.4 /  5.0 /  5.0 /  4.9 /  4.6
+ *     function #0D5D56 ............  7.2 /  6.7 /  6.7 /  6.5 /  6.1
+ *     operator, assignment #1F66B5   5.4 /  5.0 /  5.0 /  4.9 /  4.6
+ *     argument, keyword #683D9C ...  7.1 /  6.6 /  6.7 /  6.5 /  6.1
+ *     string #7D5200 ..............  6.3 /  5.9 /  5.9 /  5.7 /  5.4
+ *     number, constant #771A51 ....  9.5 /  8.9 /  8.9 /  8.6 /  8.1
+ *     error message #A3322A .......  6.4 /  6.0 /  6.0 /  5.8 /  5.5
+ *   Dark page: editor #141C2B / its current-line band #223E47 / static
+ *   block #2A303C / static block in the date-format table #2B343F /
+ *   selected text in an editor #27395A
+ *     plain names #F4EBD9 ......... 14.4 /  9.5 / 11.1 / 10.6 /  9.7
+ *     comment #9AA8BD .............  7.0 /  4.7 /  5.4 /  5.2 /  4.7
+ *     function #80F0D8 ............ 12.4 /  8.3 /  9.6 /  9.2 /  8.4
+ *     operator, assignment #9DC9F7   9.8 /  6.5 /  7.6 /  7.2 /  6.6
+ *     argument, keyword #BA9AF8 ...  7.3 /  4.9 /  5.7 /  5.4 /  4.9
+ *     string #F4C77B .............. 10.8 /  7.1 /  8.3 /  7.9 /  7.3
+ *     number, constant #F8A8C9 ....  9.2 /  6.1 /  7.2 /  6.8 /  6.2
+ *     error message #F08A80 .......  7.0 /  4.6 /  5.4 /  5.1 /  4.7
+ *   Roles that share a hue family for some color-blind viewers also differ
+ *   in lightness, so they stay apart without the hue. Luminance ratio
+ *   between the two colors, (lighter + 0.05) / (darker + 0.05), at least 1.3:
+ *     lightness apart, light page: comment / function 1.32, comment / number 1.76,
+ *      function / number 1.32, operator / argument 1.32
+ *     lightness apart, dark page: comment / function 1.76, comment / number 1.31,
+ *      function / number 1.34, operator / argument 1.33
+ *   The comment is the quietest of its three everywhere. On the dark
+ *   grounds the function is the strongest; on the light page the number is
+ *   (a teal dark enough to lead there would read as the navy of plain names).
+ *   The current-line band is switched off while text is selected, so no
+ *   token ever sits on the band and the selection together.
+ *   Record Viewer screen (both themes): edge #0C1420 / center #13213A
+ *     plain names (phosphor) #D8E2EE 14.1 / 12.2
+ *     comment #9AA8BD ............. 7.6 / 6.6   function #80F0D8 .. 13.5 / 11.7
+ *     operator #9DC9F7 ............ 10.6 / 9.2   argument #BA9AF8 ... 7.9 / 6.9
+ *     string #F4C77B ............. 11.7 / 10.1  number #F8A8C9 ..... 10.0 / 8.7
+ * Exercise feedback (.alert.exercise-grade, navy #1B2A41 in both themes):
+ *   cream text 12.2; links and code amber 6.7 (code on #27395A 5.3)
+ *   left border / mark (3:1): success #3DBEAE 6.3, info #5B9BEA 5.0,
+ *     warning #E9A23B 6.7, danger #FF6B6B 5.2
+ * Level 2 map marks (non-text, 3:1): ring and ✗ amber #E9A23B with a dark
+ *   #0C1420 outline (amber on the outline 8.5). Amber on the map's six land
+ *   tones 3.4-3.7 (lowest North Coast #2A5D63 3.4), on its sea tones 3.2-7.6
+ *   (open sea #1B2A41 6.7, shallows #2C4A66 4.3, wave dashes #3E5B87 3.2).
+ *   Where a ring crosses a light icon or the sand coast, the dark outline
+ *   carries it (#0C1420 on icon white #E6EAF0 15.3, on sand #D6C6A4 11.0).
+ *   Checked in tests/py/test_sprites.py; recheck when the map art changes.
+ * Next link: navy #1B2A41 on amber 6.7 (the .um-btn colors).
+ * Level menu (on the HUD or the title page's bar, navy #1B2A41 in both themes):
+ *   Title / Ending links: cream text on the bar 12.2; outline muted #C3CBD6
+ *     on the bar (3:1) 8.8
+ *   level not solved yet: cream number on #27395A 9.7; solid outline muted
+ *     on the bar (3:1) 8.8
+ *   level solved: navy number on amber 6.7; amber fill on the bar (3:1) 6.7
+ *   level skipped: cream number on the bar 12.2; dashed amber outline on
+ *     the bar (3:1) 6.7
+ *   current page: cream ring on the bar (3:1) 12.2, set off from the link by
+ *     a navy gap (in forced colors, where shadows are dropped, a 4 px border
+ *     instead); focus ring #FF9F1C on the bar (3:1) 7.0
+ * Previous / next level row (navy bar #1B2A41 in both themes): cream text
+ *   12.2; button outline muted (3:1) 8.8; focus ring #FF9F1C 7.0.
+ * Portraits sit on a lighter slate (#9FB4C7, no text on it); every portrait
+ * outline pixel is at least 3:1 on it (checked in tests/py/test_sprites.py).
+ * Art sizes (CSS px): portraits 96 art at 192 (2x), 240 in Presenter view,
+ * 144 at 600px and narrower; Sarah's photo 64 art at 128; badges 48 art at
+ * 96 in the dialog (144 in Presenter view); title 256x96 at up to 768 (3x);
+ * level banners 256x64 across the content width.
+ * Fonts are self-hosted from game/fonts/ (see @font-face below).
+ * ========================================================================== */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Jersey 10";
+  src: url("fonts/Jersey10-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
+:root {
+  --um-console: #1B2A41;
+  --um-console-2: #27395A;
+  --um-portrait-bg: #9FB4C7;
+  --um-ink: #F4EBD9;
+  --um-muted: #C3CBD6;
+  --um-gold: #E9A23B;
+  --um-green: #2A9D8F;
+  --um-red: #c7372f;
+  --um-px: 4px;
+  --um-pixel-font: "Jersey 10", ui-monospace, monospace;
+}
+
+/* Chunky pixel border with notched corners */
+.um-pixel-box,
+.um-hud, .um-menubar.is-ready, .um-prevnext.is-ready, .um-dialogue.is-ready, .um-report, .um-board {
+  background: var(--um-console);
+  color: var(--um-ink);
+  margin: 1.75rem var(--um-px);
+  box-shadow:
+    0 calc(-1 * var(--um-px)) 0 0 var(--um-ink),
+    0 var(--um-px) 0 0 var(--um-ink),
+    calc(-1 * var(--um-px)) 0 0 0 var(--um-ink),
+    var(--um-px) 0 0 0 var(--um-ink),
+    0 calc(2 * var(--um-px)) 0 0 rgba(0, 0, 0, 0.35);
+}
+
+.um-sprite { image-rendering: pixelated; display: block; max-width: 100%; height: auto; }
+
+/* Buttons */
+.um-btn {
+  font-family: var(--um-pixel-font);
+  font-size: 1.4em;
+  line-height: 1.1;
+  background: var(--um-gold);
+  color: var(--um-console);
+  border: 0;
+  padding: 0.7rem 0.9rem;
+  min-height: 44px;           /* touch target */
+  min-width: 44px;
+  cursor: pointer;
+  box-shadow: inset -3px -3px 0 0 #A8741C;
+}
+.um-btn:hover { filter: brightness(1.08); }
+.um-btn:active { box-shadow: inset 3px 3px 0 0 #A8741C; }
+.um-btn:disabled { opacity: 0.55; cursor: default; }
+.um-btn-ghost { background: transparent; color: var(--um-ink); box-shadow: inset 0 0 0 2px var(--um-muted); }
+.um-btn:focus-visible, .um-input:focus-visible,
+.callout-header[role="button"]:focus-visible {
+  outline: 3px solid #ff9f1c !important;
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------- HUD ---- */
+.um-hud {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem;
+  padding: 0.75rem 1rem;
+  font-family: var(--um-pixel-font);
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+.um-hud-title { color: var(--um-gold); flex: 1 1 100%; font-size: 1.5rem; }
+.um-hud-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+.um-hud-actions { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: 0.5rem; }
+.um-hud .um-btn { font-size: 1.2rem; padding: 0.45rem 0.7rem; }
+.um-presenter-btn[aria-pressed="true"] { background: var(--um-gold); color: var(--um-console); box-shadow: none; }
+.um-presenter-btn[aria-pressed="true"]::before { content: "✓ " / ""; }   /* visible cue; state itself is aria-pressed */
+@media (min-width: 640px) { .um-hud-title { flex: 0 1 auto; } }
+
+/* -------------------------------------------------------- Level menu ----
+ * Links to the title page, Levels 1 to 5 and the ending, in the HUD (and in
+ * a bar of its own on the title page). Each link is at least 28 px square
+ * with 8 px between links (WCAG 2.2 target size asks for 24). A numbered
+ * link shows its level's state by shape as well as color: solved is a
+ * filled square, skipped a dashed outline, not solved yet a solid outline.
+ * The current page's link has a second, cream ring around it. The state and
+ * "current page" are also in each link's accessible name and aria-current.
+ * Ratios are in the header comment. */
+nav.um-levelmenu { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+nav.um-levelmenu a {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 28px; padding: 0 4px;
+  font-family: var(--um-pixel-font); font-size: 1.3rem; line-height: 1; text-decoration: none;
+  color: var(--um-ink); background: var(--um-console-2); border: 2px solid var(--um-muted);
+}
+nav.um-levelmenu a.um-menu-page { padding: 0 8px; background: transparent; }
+nav.um-levelmenu a.is-on { color: var(--um-console); background: var(--um-gold); border-color: var(--um-gold); }
+nav.um-levelmenu a.is-skipped { background: transparent; border: 2px dashed var(--um-gold); }
+nav.um-levelmenu a[aria-current="page"] { box-shadow: 0 0 0 2px var(--um-console), 0 0 0 4px var(--um-ink); }
+nav.um-levelmenu a:hover { filter: brightness(1.15); }
+/* The focus ring stays close, so it never reaches the next link (8 px away);
+ * on the current page's link it starts just past the navy gap. */
+nav.um-levelmenu a:focus-visible { outline: 3px solid #ff9f1c; outline-offset: 2px; }
+nav.um-levelmenu a[aria-current="page"]:focus-visible { outline-offset: 3px; }
+/* Forced colors (Windows contrast themes) drop box shadows, and with them the
+ * current page's ring: a thicker border carries the mark there. The border
+ * style (solid, or dashed for a skipped level) is kept. */
+@media (forced-colors: active) {
+  nav.um-levelmenu a[aria-current="page"] { border-width: 4px; }
+}
+/* In the HUD the menu is a second row of its own: seven links don't fit
+ * beside the title, level, badges and buttons at 1280 px. */
+.um-hud-menu { flex: 1 1 100%; display: flex; padding: 0.55rem 4px 4px; border-top: 2px solid var(--um-console-2); }
+.um-menubar.is-ready { display: flex; justify-content: center; padding: 0.75rem 1rem; }
+
+/* ---------------------------------------------------------- Dialogue ---- */
+.um-dialogue.is-ready.no-portrait { grid-template-columns: 1fr; }
+.um-dialogue.is-ready {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  align-items: start;
+}
+.um-portrait {
+  background: var(--um-portrait-bg);
+  padding: 6px;
+  box-shadow: inset 0 0 0 3px var(--um-muted);
+}
+.um-portrait .um-sprite { width: 192px; height: 192px; }
+html.um-presenter .um-portrait .um-sprite { width: 240px; height: 240px; }
+@media (max-width: 600px) {
+  .um-portrait .um-sprite, html.um-presenter .um-portrait .um-sprite { width: 144px; height: 144px; }
+}
+/* The Next row follows the text directly, so a short line next to the tall
+ * portrait leaves no empty band between the text and the button. */
+.um-dialogue-body { min-width: 0; align-self: start; display: flex; flex-direction: column; }
+.um-dialogue-text { flex: none; }
+.um-nameplate {
+  display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline;
+  margin-bottom: 0.6rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--um-console-2);
+}
+.um-nameplate strong { font-family: var(--um-pixel-font); font-size: 1.4em; font-weight: 400; color: var(--um-gold); }
+.um-nameplate span { font-size: 0.85em; color: var(--um-muted); }
+.um-dialogue-text p { margin: 0 0 0.6em; font-size: 1.05em; color: var(--um-ink); }
+.um-dialogue-text code { color: var(--um-gold); background: var(--um-console-2); }
+.um-dialogue-nav { display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; margin-top: 0.25rem; }
+.um-dialogue-count { font-family: var(--um-pixel-font); font-size: 1.2em; color: var(--um-muted); }
+.um-dialogue.is-done .um-dialogue-count { display: none; }
+@media (max-width: 520px) {
+  .um-dialogue.is-ready { grid-template-columns: 1fr; }
+  .um-portrait { justify-self: start; }
+}
+/* Without JS: plain readable block */
+html:not(.um-js) .um-dialogue { border-left: 4px solid currentColor; padding-left: 1rem; }
+
+/* Dialogue questions (navy surface in both themes):
+ *   choice cream on #27395A 9.7; crossed-out and other answered choices
+ *   muted #C3CBD6 on #27395A 7.1, miss frame #FF6B6B (3:1) 4.2;
+ *   right choice navy on teal #3DBEAE 6.3 (navy on #2A9D8F is only 4.3);
+ *   hint cream on #27395A 9.7 with an amber edge; reply cream on navy 12.2.
+ * Color is never the only signal: a miss is struck through (and named
+ * "(not this one)"), the right choice gains a leading ✓. */
+.um-ask-choices { display: flex; flex-direction: column; gap: 0.4rem; margin: 0 0 0.6rem; }
+.um-ask-opt {
+  display: block; width: 100%; text-align: left;
+  font: inherit; font-size: 1.05em; line-height: 1.35;
+  background: var(--um-console-2); color: var(--um-ink);
+  border: 0; box-shadow: inset 0 0 0 2px var(--um-muted);
+  padding: 0.55rem 0.75rem; min-height: 44px; cursor: pointer;
+  animation: um-type 0.25s steps(3);
+}
+.um-ask-opt:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--um-gold); }
+.um-ask-opt:focus-visible { outline: 3px solid #ff9f1c; outline-offset: 3px; }
+.um-ask-opt:disabled { cursor: default; }
+.um-ask-opt code { color: var(--um-gold); background: transparent; }
+.um-ask-opt.is-wrong { color: var(--um-muted); box-shadow: inset 0 0 0 2px #FF6B6B; text-decoration: line-through; }
+.um-ask-choices.is-answered .um-ask-opt:not(.is-right) { color: var(--um-muted); }
+.um-ask-opt.is-right { background: #3DBEAE; color: var(--um-console); box-shadow: none; font-weight: 700; }
+.um-ask-hint {
+  background: var(--um-console-2); color: var(--um-ink);
+  border-left: 4px solid var(--um-gold); padding: 0.4rem 0.75rem; margin: 0 0 0.6rem;
+  scroll-margin-bottom: 1rem;
+}
+.um-ask-reply { color: var(--um-ink); margin: 0 0 0.6rem; font-size: 1.05em; }
+.um-ask-hint, .um-ask-reply { animation: um-type 0.25s steps(3); }
+html.um-reduce-motion :is(.um-ask-opt, .um-ask-hint, .um-ask-reply) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .um-ask-opt, .um-ask-hint, .um-ask-reply { animation: none; }
+}
+
+/* ------------------------------------------------------------ Report ---- */
+.um-report { padding: 1rem; }
+/* A link to #um-report-N lands with the "Report to the Director" head and the
+   question label in view, not with the input flush at the top edge */
+.um-report { scroll-margin-top: 1rem; }
+.um-report .um-input { scroll-margin-top: calc(7rem * var(--um-scale, 1)); }
+.um-report-head { font-family: var(--um-pixel-font); font-size: 1.5em; line-height: 1.2; color: var(--um-gold); margin-bottom: 0.75rem; }
+.um-report-label { display: block; margin-bottom: 0.5em; font-size: 1.05em; }
+.um-report-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.um-input {
+  flex: 1 1 10rem; min-width: 0; min-height: 44px;  /* min-width: 0 lets it shrink on phones */
+  font-family: var(--um-pixel-font); font-size: 1.6em; line-height: 1;
+  background: var(--um-console-2); color: var(--um-ink);
+  border: 0; box-shadow: inset 0 0 0 2px var(--um-muted);
+  padding: 0.5rem 0.75rem;
+}
+.um-feedback { margin: 0.75rem 0 0; min-height: 1.5em; }
+.um-report.is-solved { box-shadow:
+    0 calc(-1 * var(--um-px)) 0 0 var(--um-gold), 0 var(--um-px) 0 0 var(--um-gold),
+    calc(-1 * var(--um-px)) 0 0 0 var(--um-gold), var(--um-px) 0 0 0 var(--um-gold); }
+.um-report.is-solved .um-feedback { color: var(--um-gold); }
+/* Skipped: muted slate frame (8.8:1 on console); the feedback text says "Skipped" */
+.um-report.is-skipped { box-shadow:
+    0 calc(-1 * var(--um-px)) 0 0 var(--um-muted), 0 var(--um-px) 0 0 var(--um-muted),
+    calc(-1 * var(--um-px)) 0 0 0 var(--um-muted), var(--um-px) 0 0 0 var(--um-muted); }
+/* Where-to-look help: teal rule (non-text, 3:1), cream text, amber code */
+.um-where { margin: 0.75rem 0 0; padding: 0.4rem 0 0.4rem 0.75rem; border-left: 4px solid var(--um-green); }
+.um-where p { margin: 0; }
+.um-where p + p { margin-top: 0.5em; }
+.um-where-label { color: var(--um-gold); }
+/* Two classes, so Quarto's light-theme `p code:not(.sourceCode)` background
+ * never wins (gold on its pale gray would fail contrast). */
+.um-report .um-where code { color: var(--um-gold); background: var(--um-console-2); }
+.um-where a { color: var(--um-gold); }
+.um-report .um-skip { margin-top: 0.75rem; }
+.um-report.is-shake { animation: um-shake 0.35s steps(4); }
+@keyframes um-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* ------------------------------------------------------------- Board ---- */
+.um-board { padding: 1rem; }
+.um-board-title { font-family: var(--um-pixel-font); font-size: 1.6rem; font-weight: 400; line-height: 1.2; color: var(--um-gold); margin: 0 0 0.75rem; }
+.um-board-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.um-card {
+  background: var(--um-console-2); padding: 0.75rem;
+  display: flex; flex-direction: column; gap: 0.3rem;
+  box-shadow: inset 0 0 0 2px #4A5F7D;
+  color: var(--um-muted);
+}
+.um-card-level { font-family: var(--um-pixel-font); font-size: 1.25rem; line-height: 1.1; }
+.um-card strong { color: var(--um-ink); font-size: 0.95rem; }
+.um-card.is-open { box-shadow: inset 0 0 0 2px var(--um-gold); }
+.um-card.is-open .um-card-body { color: var(--um-gold); }
+/* Skipped: dashed muted frame, body text "Skipped" */
+.um-card.is-skipped { box-shadow: none; outline: 2px dashed var(--um-muted); outline-offset: -2px; }
+/* Long answers (a list of IDs) wrap instead of running past the card. */
+.um-card-body { overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------ Badge dialog ---- */
+.um-badge-dialog {
+  background: var(--um-console); color: var(--um-ink);
+  border: 0; padding: 1.5rem 1.75rem; text-align: center; max-width: min(92vw, 380px);
+  box-shadow: 0 0 0 4px var(--um-gold), 0 0 0 8px var(--um-console);
+}
+.um-badge-dialog::backdrop { background: rgba(10, 12, 20, 0.7); }
+.um-badge-art { display: flex; justify-content: center; margin-bottom: 0.75rem; }
+.um-badge-art .um-sprite { width: 96px; height: 96px; }
+html.um-presenter .um-badge-dialog { max-width: min(94vw, 540px); padding: 2rem 2.25rem; font-size: calc(1rem * var(--um-scale)); }
+html.um-presenter .um-badge-art .um-sprite { width: 144px; height: 144px; }
+html.um-presenter .um-badge-kicker { font-size: calc(1.35rem * var(--um-scale)); }
+html.um-presenter .um-badge-name { font-size: calc(2.1rem * var(--um-scale)); }
+.um-badge-art.um-pop { animation: um-pop 0.36s steps(4) both; }
+.um-badge-kicker { font-family: var(--um-pixel-font); font-size: 1.35rem; color: var(--um-muted); margin: 0; }
+.um-badge-name { font-family: var(--um-pixel-font); font-size: 2.1rem; font-weight: 400; color: var(--um-gold); margin: 0.5rem 0 1rem; line-height: 1.15; }
+@keyframes um-pop { 0% { transform: scale(0.3); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+/* ---------------------------------------------------- New-line reveal ---- */
+.um-dialogue-text p.is-new { animation: um-type 0.25s steps(3); }
+@keyframes um-type { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .um-report.is-shake, .um-badge-art, .um-dialogue-text p.is-new { animation: none !important; }
+}
+
+.um-dialogue[hidden], .um-on-solve[hidden] { display: none !important; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Placeholder shown until sprite art exists (alt text stays available) */
+.um-sprite-missing { display: block; width: 96px; height: 96px; background: transparent; }
+.um-hud-warn { font-size: 0.85rem; color: var(--um-muted); }
+.um-hud-warn:empty { display: none; }   /* no stray flex gap when there is no warning */
+
+/* ===================================================== Presenter view ====
+ * Font sizes are absolute (rem x scale) on each container, so nested
+ * containers (a code block inside the viewer) never compound. Inner text uses
+ * em, so it follows its container. */
+html { --um-scale: 1; }
+html.um-presenter { --um-scale: 1.35; }
+html.um-presenter :is(.um-dialogue, .um-viewer, .um-report) { font-size: calc(1rem * var(--um-scale)); }
+/* The HUD grows less than the rest (1.15x) and packs tighter, so its first
+ * row still fits on one row at 1280 px, even with "Level 5/5" and "Badges 6";
+ * the level menu is the row under it. */
+html.um-presenter .um-hud { font-size: calc(1.3rem * 1.15); column-gap: 0.6rem; padding-inline: 0.75rem; }
+html.um-presenter .um-hud-title { font-size: calc(1.5rem * 1.15); }
+html.um-presenter .um-hud-actions { gap: 0.4rem; }
+html.um-presenter .um-hud .um-btn { font-size: calc(1.2rem * 1.15); padding: 0.4rem 0.45rem; }
+html.um-presenter nav.um-levelmenu { gap: 10px; }
+html.um-presenter nav.um-levelmenu a { min-width: 34px; height: 34px; font-size: calc(1.3rem * 1.15); }
+/* Page text, then quarto-live editors (.exercise-editor) and their output. */
+html.um-presenter main.content { font-size: calc(1rem * var(--um-scale)); }
+html.um-presenter :is(div.sourceCode, .cell-output pre, .exercise-cell-output pre, .exercise-editor .cm-editor) {
+  font-size: calc(0.875rem * var(--um-scale)) !important;
+}
+html.um-presenter .um-viewer :is(div.sourceCode, pre) { font-size: calc(0.95rem * var(--um-scale)) !important; }
+
+/* ======================================================= Record Viewer ====
+ * A CRT monitor: slate bezel, dark phosphor screen, scanlines. The content is
+ * ordinary page text, selectable and readable by screen readers. */
+.um-viewer.is-ready {
+  --um-crt: #0C1420;
+  --um-phosphor: #D8E2EE;
+  --um-code-comment: #9AA8BD;
+  --um-code-function: #80F0D8;
+  --um-code-operator: #9DC9F7;
+  --um-code-argument: #BA9AF8;
+  --um-code-string: #F4C77B;
+  --um-code-number: #F8A8C9;
+  position: relative;
+  margin: 1.75rem 0;
+  padding: 0.85rem 1rem 0.5rem;
+  background: linear-gradient(#45536A, #343F52);
+  border-radius: 18px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 6px 0 #1E2633, 0 10px 18px rgba(0, 0, 0, 0.35);
+}
+.um-viewer-title {
+  font-family: var(--um-pixel-font); font-size: 1.25em; line-height: 1.1;
+  color: #2A9D8F; background: var(--um-crt);
+  display: inline-block; padding: 0.45em 0.7em; margin: 0 0 0.5rem;
+  border-radius: 4px;
+}
+.um-viewer-screen {
+  position: relative;
+  background: radial-gradient(ellipse at center, #13213A 0%, var(--um-crt) 75%);
+  color: var(--um-phosphor);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  box-shadow: inset 0 0 0 3px #0A0F18, inset 0 0 34px rgba(42, 157, 143, 0.28);
+  overflow-x: auto;
+  line-height: 1.55;
+}
+.um-viewer-screen::after {               /* scanlines (static, no motion) */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+}
+.um-viewer-screen > :last-child { margin-bottom: 0; }
+.um-viewer-screen p { color: var(--um-phosphor); }
+.um-viewer-screen :is(div.sourceCode, pre, pre.sourceCode, code) {
+  background: transparent !important; color: var(--um-phosphor); border: 0; box-shadow: none;
+}
+/* Wrap long lines: on a shared screen a clipped line reads as missing code. */
+.um-viewer-screen pre { margin: 0 0 0.75rem; padding: 0; overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95em; }
+.um-viewer-screen pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+/* The screen is dark in both themes, so the light theme's code colors can't
+ * be used on it: every token gets the dark-page color for its role (the
+ * "Code colors" table at the top of this file; same values as
+ * styles/code-dark.theme). Keywords keep the theme's bold. */
+.um-viewer-screen pre code span { color: inherit; font-style: inherit; background: transparent; }
+.um-viewer-screen pre code span:is(.fu, .bu, .ex) { color: var(--um-code-function); }
+.um-viewer-screen pre code span:is(.ot, .sc, .op) { color: var(--um-code-operator); }
+.um-viewer-screen pre code span:is(.at, .kw, .cf, .dt, .im, .pp) { color: var(--um-code-argument); }
+.um-viewer-screen pre code span:is(.st, .ch, .ss, .vs) { color: var(--um-code-string); }
+.um-viewer-screen pre code span:is(.dv, .fl, .bn, .cn) { color: var(--um-code-number); }
+.um-viewer-screen pre code span:is(.co, .do, .an, .cv, .in, .wa) { color: var(--um-code-comment); font-style: italic; }
+.um-viewer-screen pre code a { display: none; }   /* Quarto line-anchor links */
+.um-viewer-screen table { --bs-table-bg: transparent; --bs-table-color: var(--um-phosphor);
+  color: var(--um-phosphor); border-color: #5E7594; font-family: ui-monospace, "Cascadia Mono", monospace; font-size: 0.9em; }
+.um-viewer-screen :is(th, td) { border-color: #5E7594; background: transparent; color: inherit; padding: 0.3em 0.6em; }
+.um-viewer-screen th { color: #2A9D8F; font-weight: 700; }
+/* Level 3 record pair: two record cards side by side, stacked on narrow
+ * screens so both records are fully readable without sideways scrolling.
+ * Each card is a definition list: the field name, then its stored value
+ * indented below it. Card widths are in em, so Presenter view's larger text
+ * stacks the cards sooner instead of overflowing. */
+.um-record-pair { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5em; margin-bottom: 0.75rem; }
+.um-record { flex: 1 1 12em; min-width: 0; }
+.um-record > p { margin: 0 0 0.4rem; }
+.um-record-title { font-weight: 700; color: var(--um-phosphor); border-bottom: 1px solid #5E7594; display: block; padding-bottom: 0.2rem; }
+.um-record dl { margin: 0; }
+.um-record dt { color: #7FD6C9; font-weight: 400; }
+.um-record dd { margin: 0 0 0.45rem 0.75rem; color: var(--um-phosphor); font-family: ui-monospace, "Cascadia Mono", monospace; overflow-wrap: break-word; }
+.um-record .um-nowrap { white-space: nowrap; }   /* a date or record number never splits */
+.um-viewer-screen .um-mismatch { white-space: nowrap; display: inline-block; margin-left: 0.15em; }
+.um-viewer-chin { display: flex; justify-content: flex-end; padding: 0.4rem 0.4rem 0; }
+.um-viewer-led { width: 10px; height: 10px; background: #2A9D8F; box-shadow: 0 0 6px #2A9D8F; border-radius: 2px; }
+
+/* Record stacks (Level 2 viewer): cream cards piled with offset edges. The
+ * label text says linked or unmatched; the blue cap and orange stripes repeat
+ * it (navy on cream 12.2; cap #2B5EA7 and stripes #B4471A on cream, 3:1+). */
+.um-stacks { display: flex; flex-wrap: wrap; gap: 2.5rem 3rem; align-items: flex-end; margin: 0.75rem 0 1.5rem; padding: 0 0.5rem; }
+.um-stack {
+  position: relative;
+  flex: 1 1 12rem; max-width: 18rem;
+  background: #F4EBD9; color: #1B2A41;
+  border: 2px solid #1B2A41; border-radius: 4px;
+  padding: 0.6rem 0.8rem 0.6rem 1.4rem;
+}
+.um-stack::before {                      /* left edge: solid blue or orange stripes */
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0.7rem;
+  background: #2B5EA7; border-right: 2px solid #1B2A41;
+}
+.um-stack-linked { box-shadow: 6px -6px 0 -2px #F4EBD9, 6px -6px 0 0 #1B2A41,
+  12px -12px 0 -2px #F4EBD9, 12px -12px 0 0 #1B2A41, 18px -18px 0 -2px #F4EBD9, 18px -18px 0 0 #1B2A41; }
+.um-stack-unmatched { transform: rotate(-2deg); box-shadow: -5px -5px 0 -2px #F4EBD9, -5px -5px 0 0 #1B2A41; }
+.um-stack-unmatched::before { background: repeating-linear-gradient(45deg, #B4471A 0 5px, #F4EBD9 5px 9px); }
+.um-viewer-screen .um-stack p { color: #1B2A41; margin: 0.2rem 0 0; }
+.um-stack-label { display: block; font-weight: 700; font-size: 1.1em; }
+
+/* Circle and mismatch marks. Circle = dashed ring; mismatch = dashed box plus
+ * hidden "(mismatch)" text, so neither relies on color alone. */
+.um-circle {
+  border: 2px dashed var(--um-ring, #E9A23B);
+  border-radius: 999px;
+  padding: 0.05em 0.45em;
+  margin: 0 -0.1em;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.um-mismatch {
+  outline: 2px dashed var(--um-flag, #B4471A);
+  outline-offset: 2px;
+  border-radius: 1px;
+  margin: 0 0.3em;
+  padding: 0 0.1em;
+}
+/* Default marks are dark, for light surfaces (page, cream strips). Navy and
+ * CRT surfaces switch to the bright pair. */
+.um-circle { --um-ring: #9A5B00; }
+:is(.um-viewer-screen, .um-dialogue, .um-report, .um-board-grid) :is(.um-circle, .um-mismatch) {
+  --um-ring: #E9A23B; --um-flag: #F0883E;
+}
+
+/* ===================================================== Linkage strips ==== */
+/* --um-travel is how far apart the strips start before they snap together.
+ * The side padding is at least that wide, so the start state (and a page
+ * screenshot taken before the animation) never clips a card. */
+.um-linkage.is-ready {
+  --um-travel: 28px;
+  background: var(--um-console); color: var(--um-ink);
+  margin: 1.75rem var(--um-px); padding: 1rem calc(0.5rem + var(--um-travel)) 0.75rem;
+  box-shadow:
+    0 calc(-1 * var(--um-px)) 0 0 var(--um-ink), 0 var(--um-px) 0 0 var(--um-ink),
+    calc(-1 * var(--um-px)) 0 0 0 var(--um-ink), var(--um-px) 0 0 0 var(--um-ink),
+    0 calc(2 * var(--um-px)) 0 0 rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.um-linkage-caption { font-family: var(--um-pixel-font); font-size: 1.3em; color: var(--um-gold); margin: 0 0 0.9rem; line-height: 1.2; }
+.um-strips { display: flex; flex-direction: column; gap: 0.9rem; }
+.um-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10.5rem, auto) minmax(0, 1fr); align-items: center; }
+.um-strip {
+  position: relative; display: flex; flex-direction: column; gap: 0.2rem;
+  background: #F4EBD9; color: #1B2A41;
+  font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace; font-size: 0.92em; line-height: 1.4;
+  padding: 0.5rem 0.75rem;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.45);
+  overflow-wrap: anywhere;
+}
+.um-strip-tag { font-family: var(--um-pixel-font); font-size: 1.15em; line-height: 1; color: #5B6B80; }
+/* End cap facing the link: solid blue on every birth and on a matched stay;
+ * orange hazard stripes on a stay no birth found. A left join keeps every
+ * birth, so a no-match birth looks kept and says so. */
+.um-strip::after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; }
+.um-strip-birth { padding-right: 1.4rem; }
+.um-strip-stay { padding-left: 1.4rem; }
+.um-strip-birth::after { right: 0; }
+.um-strip-stay::after { left: 0; }
+.um-pair.is-matched .um-strip::after, .um-pair.is-broken .um-strip-birth::after { background: #2B5EA7; }
+.um-pair.is-broken .um-strip-stay::after { background: repeating-linear-gradient(45deg, #B4471A 0 5px, #F4EBD9 5px 9px); }
+/* Kept label: cream on navy 12.2:1. */
+.um-strip-kept {
+  align-self: flex-start; max-width: 100%;
+  margin-top: 0.2rem; padding: 0.15em 0.45em;
+  background: #1B2A41; color: #F4EBD9;
+  font-family: var(--bs-body-font-family, system-ui, sans-serif);
+  font-size: 0.9em; font-weight: 700; line-height: 1.3;
+}
+/* "hospital columns NA" never breaks inside; the label may wrap after "Kept ·".
+ * Presenter view: a slightly smaller label and link chip leave the strips
+ * room for the phrase at 1280 px. */
+.um-strip-kept-what { white-space: nowrap; }
+html.um-presenter .um-strip-kept { font-size: 0.8em; }
+html.um-presenter .um-link-chip { font-size: 1.15em; }
+/* Unlinked stay: faded by color, not opacity, so its text keeps real
+ * contrast (#4A5568 on #E3DCCB is 5.5:1). */
+.um-strip.is-unlinked { background: #E3DCCB; color: #4A5568; box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.25); }
+.um-strip.is-unlinked .um-strip-tag { color: #4A5568; }
+
+.um-link { display: flex; align-items: center; justify-content: center; gap: 0; padding: 0; min-width: 0; }
+.um-link-line { flex: 1 1 auto; height: 4px; min-width: 0.5rem; }
+.um-link.is-matched .um-link-line { background: #5B9BEA; }
+.um-link.is-broken .um-link-line { background: repeating-linear-gradient(90deg, #F0883E 0 6px, transparent 6px 11px); }
+.um-link.is-broken .um-link-line:first-child { margin-right: 0.35rem; }
+.um-link.is-broken .um-link-line:last-child { margin-left: 0.35rem; }
+.um-link-chip {
+  display: inline-flex; align-items: center; gap: 0.35em; white-space: nowrap;
+  font-family: var(--um-pixel-font); font-size: 1.3em; line-height: 1;
+  padding: 0.6em 0.65em; color: #1B2A41;
+}
+.um-link.is-matched .um-link-chip { background: #5B9BEA; }
+.um-link.is-broken .um-link-chip { background: #F0883E; }
+.um-chain { width: 2.6em; height: auto; color: #1B2A41; flex: none; }
+
+.um-linkage-nav { display: flex; justify-content: flex-end; margin-top: 0.75rem; }
+.um-linkage-nav .um-btn { font-size: 1.15rem; padding: 0.45rem 0.7rem; }
+
+/* Motion. The resting state is the final state; "armed" holds the strips
+ * apart until the block scrolls into view, then is-animating plays once. */
+.um-linkage.is-armed .um-strip-birth { transform: translateX(calc(-1 * var(--um-travel))); }
+.um-linkage.is-armed .um-strip-stay { transform: translateX(var(--um-travel)); }
+.um-linkage.is-armed .um-link { opacity: 0; }
+.um-linkage.is-animating .um-pair .um-strip,
+.um-linkage.is-animating .um-pair .um-link {
+  animation-duration: 0.9s; animation-fill-mode: both;
+  animation-delay: calc(var(--um-i, 0) * 0.25s);
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.um-linkage.is-animating .um-pair.is-matched .um-strip-birth { animation-name: um-join-l; }
+.um-linkage.is-animating .um-pair.is-matched .um-strip-stay { animation-name: um-join-r; }
+.um-linkage.is-animating .um-pair.is-broken .um-strip-birth { animation-name: um-join-l; }   /* kept: settles in place */
+.um-linkage.is-animating .um-pair.is-broken .um-strip-stay { animation-name: um-balk-r; }
+.um-linkage.is-animating .um-pair .um-link {
+  animation-name: um-link-in; animation-duration: 0.4s; animation-timing-function: steps(4);
+  animation-delay: calc(var(--um-i, 0) * 0.25s + 0.75s);
+}
+@keyframes um-join-l { from { transform: translateX(calc(-1 * var(--um-travel))); } to { transform: none; } }
+@keyframes um-join-r { from { transform: translateX(var(--um-travel)); } to { transform: none; } }
+/* An unmatched stay lunges in, bumps, and recoils to its resting place. */
+@keyframes um-balk-r { 0% { transform: translateX(var(--um-travel)); } 60% { transform: translateX(-18px); } 75% { transform: translateX(6px); } 100% { transform: none; } }
+@keyframes um-link-in { from { opacity: 0; transform: scaleX(0.2); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 620px) {
+  .um-linkage.is-ready { --um-travel: 16px; }
+  .um-pair { grid-template-columns: 1fr; }
+  .um-link { padding: 0.35rem 0; }
+  .um-link-line { max-width: 3rem; }
+  .um-strip-birth, .um-strip-stay { padding: 0.5rem 0.75rem 0.5rem 1.4rem; }
+  .um-strip-birth::after { right: auto; left: 0; }
+}
+
+/* ========================================================= Case board ==== */
+.um-board-top { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; align-items: flex-start; margin-bottom: 1.1rem; }
+.um-photo {
+  position: relative; margin: 0.4rem 0 0; padding: 0;
+  transform: rotate(-3deg);
+  flex: none;
+}
+/* The art draws its own white print border and tape: it is the print. */
+.um-photo .um-sprite { width: 128px; height: 128px; box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.45); }
+.um-photo .um-sprite-missing { background: repeating-linear-gradient(45deg, #9FB4C7 0 6px, #8AA2B8 6px 12px); }
+.um-photo figcaption { font-size: 0.8rem; text-align: center; margin-top: 0.4rem; color: var(--um-ink); }   /* on the navy board; beats Bootstrap figcaption gray */
+.um-pin {
+  position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+  background: #C7372F; box-shadow: inset -3px -3px 0 0 #8E2420, 0 2px 0 rgba(0, 0, 0, 0.4);
+  border-radius: 50%;
+}
+.um-notes { list-style: none; padding: 0; margin: 0; flex: 1 1 320px;
+  display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.um-note {
+  position: relative; background: #F7E7A6; color: #1B2A41;
+  padding: 0.85rem 0.75rem 0.7rem; font-size: 0.95rem; line-height: 1.35;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.5);
+  transform: rotate(-1.2deg);
+}
+.um-note::before {                       /* tape strip (decorative) */
+  content: ""; position: absolute; top: -6px; left: 50%; width: 42px; height: 12px; margin-left: -21px;
+  background: rgba(244, 235, 217, 0.65);
+}
+.um-note:nth-child(3n+2) { background: #CFE8E4; transform: rotate(1.4deg); }
+.um-note:nth-child(3n+3) { background: #F2D2C0; transform: rotate(-0.5deg); }
+.um-note-kicker, .um-note-flag { font-weight: 700; }
+.um-note.is-struck .um-note-text { text-decoration: line-through; text-decoration-thickness: 2px; }
+.um-note-why { display: block; margin-top: 0.4rem; font-size: 0.85rem; font-style: italic; }
+.um-note.is-struck { box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.5), inset 0 0 0 2px #B4471A; }
+
+/* ====================================================== Level banner ==== */
+/* Decorative scene under the HUD; it carries no information (aria-hidden). */
+.um-banner { margin: 1.25rem var(--um-px); }
+.um-banner[hidden] { display: none; }
+.um-banner .um-sprite {
+  width: 100%; height: auto; aspect-ratio: 4 / 1;
+  box-shadow: 0 0 0 var(--um-px) var(--um-console);
+}
+/* On the dark page the navy frame nearly disappears: add a slate edge
+ * outside it (#9FB4C7 on body-bg #141C2B is 8.0:1; WCAG 1.4.11 needs 3:1). */
+body.quarto-dark .um-banner .um-sprite { outline: 2px solid var(--um-portrait-bg); outline-offset: var(--um-px); }
+
+/* ========================================================== Title block ==== */
+.um-title.is-ready { text-align: center; margin: 1rem 0 2rem; }
+.um-title-art { display: flex; justify-content: center; margin-bottom: 1rem; }
+.um-title-art .um-sprite { width: min(100%, 768px); height: auto; aspect-ratio: 8 / 3; }
+.um-title-art .um-sprite-missing {
+  background: radial-gradient(ellipse at center, #27395A 0%, #1B2A41 70%);
+  box-shadow: 0 0 0 4px #F4EBD9, 0 0 0 8px #1B2A41;
+}
+.um-title-h { font-family: var(--um-pixel-font); font-size: clamp(2.1rem, 6vw, 3.6rem); font-weight: 400; line-height: 1.1; margin: 0.5rem 0; }
+.um-title-sub { font-size: 1.1rem; margin: 0; }
+
+/* ===================================================== Reduced motion ==== */
+html.um-reduce-motion :is(.um-linkage, .um-badge-dialog, .um-board, .um-viewer) *,
+html.um-reduce-motion :is(.um-badge-art, .alert.exercise-grade) {
+  animation: none !important; transition: none !important;
+}
+html.um-reduce-motion .um-linkage .um-strip, html.um-reduce-motion .um-linkage .um-link { transform: none !important; opacity: 1 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .um-linkage *, .um-badge-art, .alert.exercise-grade { animation: none !important; transition: none !important; }
+}
+
+/* Badge art placeholder until the sprite exists: a plain gold medallion frame. */
+.um-badge-art .um-sprite-missing {
+  background: radial-gradient(circle at center, #27395A 0 55%, transparent 56%), #E9A23B;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px #A8741C;
+}
+
+/* ========================================================= Page blocks ====
+ * Field lesson, explainers, title-page intro and start button.
+ * Text uses the page theme colors; the accent bars are decorative. */
+.callout.um-lesson { border-left: 8px solid var(--um-green) !important; font-size: 1.05rem; }
+.callout.um-lesson .callout-title-container { font-family: var(--um-pixel-font); font-size: 1.4rem; font-weight: 400; }
+.callout.um-lesson .callout-body-container p { font-size: 1.05rem; margin: 0.25rem 0; }
+/* Explainer notes the room reads together (a regex breakdown, the end of the
+ * live session): body-size text instead of Quarto's smaller callout text. */
+.callout.um-explainer .callout-title-container { font-size: 1.05rem; }
+:is(.callout.um-explainer, .callout.um-further) .callout-body-container :is(p, li) { font-size: 1rem; }
+html.um-presenter :is(.callout.um-explainer, .callout.um-further) .callout-body-container :is(p, li) { font-size: calc(1rem * var(--um-scale)); }
+
+/* Case briefing (Level 1) and story-so-far box (Levels 2-5): page text on a
+ * light tint of the accent, so text contrast follows the page theme. The
+ * accent bars are decorative; the bold lead-ins carry the structure. */
+:is(.um-briefing, .um-sofar) {
+  margin: 1.5rem 0; padding: 0.75rem 1.25rem 0.5rem;
+  background: rgba(42, 157, 143, 0.08);
+  border-left: 8px solid var(--um-green);
+}
+.um-sofar { background: rgba(233, 162, 59, 0.1); border-left-color: var(--um-gold); }
+.um-briefing > h2 {
+  font-family: var(--um-pixel-font); font-size: 1.8rem; font-weight: 400;
+  line-height: 1.1; margin: 0 0 0.5rem; border-bottom: 0; padding-bottom: 0;
+}
+:is(.um-briefing, .um-sofar) p { margin: 0 0 0.6rem; }
+html.um-presenter :is(.um-briefing, .um-sofar) { padding-top: 0.5rem; }
+html.um-presenter .um-briefing > h2 { font-size: calc(1.8rem * var(--um-scale)); }
+html.um-presenter :is(.um-briefing, .um-sofar) p { margin-bottom: 0.45rem; line-height: 1.4; }
+
+/* Two-box picture: birth record and discharge record, matched on the same
+ * keys. Cream on navy 12.2:1; the hospital-side note gold on navy 7.4:1.
+ * role="img" with an aria-label is its text alternative. */
+.um-linkpic {
+  display: flex; align-items: stretch; gap: 0; margin: 0.25rem 0 0.7rem;
+  font-size: 0.92em;
+}
+.um-linkpic-box {
+  flex: 1 1 0; display: flex; flex-direction: column; gap: 0.1rem;
+  padding: 0.4rem 0.75rem; background: var(--um-console); color: var(--um-ink);
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.35);
+}
+.um-linkpic-box strong { font-family: var(--um-pixel-font); font-size: 1.35em; font-weight: 400; line-height: 1.1; }
+.um-linkpic-stay span { color: var(--um-gold); }
+/* Dark page: a slate edge keeps the navy boxes apart from the page. */
+body.quarto-dark .um-linkpic-box { box-shadow: inset 0 0 0 2px var(--um-portrait-bg); }
+.um-linkpic-link {
+  flex: 0 0 auto; align-self: center; position: relative;
+  padding: 0 0.75rem; text-align: center; font-size: 0.9em; max-width: 9rem;
+}
+.um-linkpic-link::before, .um-linkpic-link::after {
+  content: ""; position: absolute; top: 50%; width: 0.6rem; height: 4px; background: var(--um-green);
+}
+.um-linkpic-link::before { left: 0; }
+.um-linkpic-link::after { right: 0; }
+@media (max-width: 620px) {
+  .um-linkpic { flex-direction: column; }
+  .um-linkpic-link { max-width: none; padding: 0.3rem 0; }
+  .um-linkpic-link::before, .um-linkpic-link::after { display: none; }
+}
+
+/* Glossary: a collapsed callout at the end of the briefing, one line a term. */
+.callout.um-glossary { margin: 0.5rem 0 0.75rem; }
+.callout.um-glossary .callout-title-container { font-size: 1.05rem; }
+.callout.um-glossary ul { margin: 0; padding-left: 1.25rem; }
+.callout.um-glossary li { font-size: 1rem; margin: 0.15rem 0; }
+html.um-presenter .callout.um-glossary :is(.callout-title-container, li) { font-size: calc(1rem * var(--um-scale)); }
+
+/* Look at the data: an ungraded cell before the first exercise, marked by a
+ * slate bar (decorative) so it reads apart from the graded steps. */
+#look { border-left: 6px solid var(--um-portrait-bg); padding-left: 0.85rem; margin: 1rem 0 1.5rem; }
+#look > p:last-child { margin-bottom: 0; }
+
+.um-intro { max-width: 46rem; margin: 0 auto; }
+.um-intro h2 { font-family: var(--um-pixel-font); font-size: 1.8rem; font-weight: 400; line-height: 1.2; margin-top: 2rem; }
+.um-start { text-align: center; margin: 2.5rem 0 1rem; }
+.um-start .um-start-link { display: inline-block; font-size: 1.8rem; padding: 1rem 1.4rem; text-decoration: none; }
+.um-start .um-start-link:focus-visible { outline: 3px solid #ff9f1c; outline-offset: 3px; }
+.um-start p { margin-top: 1rem; }
+
+/* quarto-live's loading pill is fixed to the bottom-right corner. Keep it
+ * compact so at desktop widths it sits in the page margin, not over content. */
+#exercise-loading-indicator {
+  font-size: 0.8rem; max-width: min(14rem, 45vw);
+  right: 0.5rem; bottom: 0.5rem; border-radius: 5px;
+}
+#exercise-loading-indicator .exercise-loading-details { overflow-wrap: anywhere; }
+
+/* ================================================ Exercise feedback ====
+ * quarto-live grades a cell into .alert.exercise-grade plus a Bootstrap
+ * state class. Restyled as a game panel in both themes: navy panel, cream
+ * text, a state-colored left border and a leading mark, so the state never
+ * rests on color alone. Ratios are listed in the comment at the top. */
+.alert.exercise-grade {
+  --um-state: var(--um-muted);
+  --bs-alert-bg: var(--um-console); --bs-alert-color: var(--um-ink);
+  --bs-alert-border-color: var(--um-state); --bs-alert-link-color: var(--um-gold);
+  position: relative;
+  background: var(--um-console) !important; color: var(--um-ink) !important;
+  border: 0; border-left: 6px solid var(--um-state) !important; border-radius: 0;
+  padding: 0.85rem 1rem 0.85rem 2.6rem;
+  box-shadow: 0 3px 0 0 rgba(0, 0, 0, 0.35);
+}
+.alert.exercise-grade.alert-success { --um-state: #3DBEAE; }
+.alert.exercise-grade.alert-info { --um-state: #5B9BEA; }
+.alert.exercise-grade.alert-warning { --um-state: #E9A23B; }
+.alert.exercise-grade.alert-danger { --um-state: #FF6B6B; }
+.alert.exercise-grade::before {
+  position: absolute; left: 0.8rem; top: 0.8rem;
+  font-weight: 700; font-size: 1.1em; line-height: 1.4; color: var(--um-state);
+}
+.alert.exercise-grade.alert-success::before { content: "✓"; }
+.alert.exercise-grade.alert-info::before { content: "ℹ"; }
+.alert.exercise-grade.alert-warning::before { content: "!"; }
+.alert.exercise-grade.alert-danger::before { content: "✗"; }
+.alert.exercise-grade :is(p, li, span, strong, em, pre) { color: var(--um-ink); }
+.alert.exercise-grade a, .alert.exercise-grade .alert-link {
+  color: var(--um-gold) !important; text-decoration: underline;
+}
+.alert.exercise-grade code {
+  color: var(--um-gold) !important; background: var(--um-console-2) !important;
+  padding: 0.1em 0.3em; border-radius: 2px;
+}
+.alert.exercise-grade pre { background: var(--um-console-2); padding: 0.5rem 0.65rem; }
+.alert.exercise-grade pre code { background: transparent !important; padding: 0; }
+
+/* ================================================ Editor code colors ====
+ * The editors take their token colors from the page's code theme
+ * (styles/code-light.theme and code-dark.theme) through Quarto's
+ * --quarto-hl-* variables, so they change with the page theme and match the
+ * static blocks. A keyword (`function`, `if`) shares the argument-name
+ * color, so it is also bold, as in the static blocks. Like the autocomplete
+ * rules below, this starts at body .cm-editor to outrank the editor's own
+ * run-time styles. */
+body .cm-editor span:is(.tok-keyword, .tok-controlKeyword) { font-weight: 700; }
+
+/* Selected text. The editors draw their own selection (boxes on a layer
+ * behind the text) and use one light-page color for it in both themes, which
+ * left dark-page code unreadable. Each theme gets its own fill here, in the
+ * focused and the not-focused form, with every code color at 4.5:1 on it
+ * (ratios in the header). The fill is close to the editor's background
+ * (light 1.1:1, dark 1.4:1), so a 1px outline marks its edge: slate #4F5D70
+ * on the light editor 6.2 and on the light fill 5.3; #9FB4C7 on the dark
+ * editor 7.9 and on the dark fill 5.4 (3:1 needed). */
+body .cm-editor .cm-selectionBackground,
+body .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: #E0E6F2; outline: 1px solid #4F5D70; outline-offset: -1px;
+}
+body.quarto-dark .cm-editor .cm-selectionBackground,
+body.quarto-dark .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: #27395A; outline: 1px solid #9FB4C7; outline-offset: -1px;
+}
+/* The current-line band is translucent and is drawn over the selection layer,
+ * so on the line that holds the cursor it would tint the selection (dark:
+ * to #32556C, where a comment falls to 3.2:1). While text is selected the
+ * band is off; the line-number gutter still marks the current line. */
+body .cm-editor:has(.cm-selectionBackground) .cm-activeLine { background-color: transparent; }
+/* Other occurrences of a double-clicked word: an outline, never a fill, so
+ * the code colors keep the editor's own contrast. */
+body .cm-editor .cm-selectionMatch { background-color: transparent; outline: 1px solid #4F5D70; }
+body.quarto-dark .cm-editor .cm-selectionMatch { outline-color: #9FB4C7; }
+
+/* ============================================ Editor autocomplete ====
+ * quarto-live's editors are CodeMirror 6, whose popup sits inside the
+ * editor. Its own theme rules are scoped by generated classes and injected
+ * at run time, so these start at body .cm-editor to outrank them, never
+ * tie. Light: navy on cream 12.2:1, the selected option cream on navy
+ * 12.2:1, details #4A5A70 on cream 5.9:1.
+ * Dark: cream on navy 12.2:1, the selected option navy on slate #9FB4C7
+ * 6.8:1, details slate on navy 6.8:1. Matched letters are underlined and
+ * bold, never marked by color alone. */
+body .cm-editor .cm-tooltip.cm-tooltip-autocomplete,
+body .cm-editor .cm-tooltip.cm-completionInfo {
+  background: #F4EBD9; color: #1B2A41;
+  border: 2px solid #1B2A41; border-radius: 0;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.3);
+}
+body .cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li { color: #1B2A41; background: transparent; }
+body .cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: #1B2A41; color: #F4EBD9; }
+body .cm-editor .cm-tooltip.cm-tooltip-autocomplete .cm-completionMatchedText {
+  color: inherit; font-weight: 700;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px;
+}
+body .cm-editor .cm-tooltip.cm-tooltip-autocomplete .cm-completionDetail { color: #4A5A70; }
+body .cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] .cm-completionDetail { color: inherit; }
+body.quarto-dark .cm-editor .cm-tooltip.cm-tooltip-autocomplete,
+body.quarto-dark .cm-editor .cm-tooltip.cm-completionInfo {
+  background: #1B2A41; color: #F4EBD9; border-color: #9FB4C7;
+}
+body.quarto-dark .cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li { color: #F4EBD9; }
+body.quarto-dark .cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: #9FB4C7; color: #1B2A41; }
+body.quarto-dark .cm-editor .cm-tooltip.cm-tooltip-autocomplete .cm-completionDetail { color: #9FB4C7; }
+body.quarto-dark .cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] .cm-completionDetail { color: inherit; }
+
+/* ================================================= Section jump nav ====
+ * Presenter view only: small Prev / Next buttons in the bottom-right corner
+ * (keys N and P do the same). At 1280px they sit in the page margin. */
+.um-section-nav { display: none; }
+html.um-presenter .um-section-nav {
+  display: flex; gap: 0.4rem;
+  position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 1030;
+  padding: 0.35rem; background: var(--um-console);
+  box-shadow: 0 0 0 2px var(--um-muted), 0 3px 0 2px rgba(0, 0, 0, 0.35);
+}
+.um-section-nav .um-btn { font-size: 1.3rem; padding: 0.3rem 0.6rem; min-height: 44px; }
+/* quarto-live's loading pill shares the corner: lift it above the buttons. */
+html.um-presenter #exercise-loading-indicator { bottom: 4.5rem; }
+/* Section targets take focus only so screen readers follow the jump. */
+.um-section-target:focus { outline: none; }
+
+/* ================================================================ Map ====
+ * Map art above the facility table (the table stays visible: it is the
+ * accessible version). Post-solve marks: an amber dashed ring around the
+ * facility's icon and a ✗ at its lower right (so the icon stays visible),
+ * with a dark outline so they read on both sea and land (ratios at the top).
+ * The ring scales with the map: 15 of the art's 256 pixels across (45 px at
+ * the full 768 px), never below 16 px; 28 px where cqw is unsupported.
+ * They fade in for 300 ms, or appear at once with reduced motion. */
+.um-map { margin: 1.5rem 0; }
+.um-map-art {
+  position: relative; width: min(100%, 768px); margin: 0 auto 1rem; line-height: 0;
+  container-type: inline-size;
+}
+.um-map-art .um-sprite { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
+.um-map-art .um-sprite-missing { background: #22364F; }
+.um-map-marks { position: absolute; inset: 0; pointer-events: none; }
+.um-map-mark {
+  position: absolute; box-sizing: border-box;
+  width: 28px; height: 28px; transform: translate(-50%, -50%);
+  width: clamp(16px, 5.86cqw, 45px); height: clamp(16px, 5.86cqw, 45px);
+  border: 3px dashed #E9A23B; border-radius: 50%;
+  box-shadow: 0 0 0 2px #0C1420, inset 0 0 0 2px #0C1420;
+  animation: um-map-mark-in 300ms ease-out both;
+}
+.um-map-mark .um-map-x {
+  position: absolute; right: -0.45em; bottom: -0.55em; line-height: 1;
+  color: #E9A23B; font: 700 15px/1 "Atkinson Hyperlegible", system-ui, sans-serif;
+  font-size: clamp(12px, 2.6cqw, 20px);
+  text-shadow: 1px 0 #0C1420, -1px 0 #0C1420, 0 1px #0C1420, 0 -1px #0C1420,
+    1px 1px #0C1420, -1px -1px #0C1420, 1px -1px #0C1420, -1px 1px #0C1420;
+}
+@keyframes um-map-mark-in { from { opacity: 0; } to { opacity: 1; } }
+html.um-reduce-motion .um-map-mark { animation: none; }
+@media (prefers-reduced-motion: reduce) { .um-map-mark { animation: none; } }
+.um-map table td.um-map-status.is-broken { font-weight: 700; }
+.um-map table td.um-map-status:is(.is-broken, .is-linking) { white-space: nowrap; }
+.um-map table td.um-map-status.is-none { min-width: 7.5em; }
+.um-map-note { margin: 0.5rem 0 0; }
+
+/* ========================================================== Next link ==== */
+.um-next { margin: 1.5rem 0; }
+.um-next .um-next-link { display: inline-block; font-size: 1.5rem; padding: 0.6rem 1rem; text-decoration: none; }
+.um-next .um-next-link:focus-visible { outline: 3px solid #ff9f1c; outline-offset: 3px; }
+html.um-presenter .um-next .um-next-link { font-size: calc(1.5rem * var(--um-scale)); }
+
+/* =========================================== Previous / next level ====
+ * Always shown at the bottom of each level and the ending: two quiet ghost
+ * buttons on a navy bar, so the gold Next button stays the main path. */
+.um-prevnext.is-ready { padding: 0.75rem 1rem; }
+.um-prevnext nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem 1rem; }
+.um-prevnext nav a.um-btn {
+  display: inline-flex; align-items: center; gap: 0.4em; max-width: 100%;
+  font-size: 1.3rem; padding: 0.45rem 0.8rem; text-decoration: none; color: var(--um-ink);
+}
+.um-prevnext nav a.um-pn-next { margin-left: auto; text-align: right; }
+html.um-presenter .um-prevnext nav a.um-btn { font-size: calc(1.3rem * 1.15); }
+
+/* ------------------------------------------- Title-page levels, ending ---- */
+.um-levels ol { padding-left: 1.6rem; }
+.um-levels li { margin: 0.3rem 0; }
+.um-level-done { font-weight: 700; }   /* link color: keeps text contrast in both themes */
+.um-level-skipped { font-style: italic; }
+.um-ending-status {
+  margin: 1rem 0; padding: 0.6rem 0.9rem;
+  border-left: 6px solid var(--um-gold);
+  font-size: 1.1rem;
+}
+.um-ending-status:empty { display: none; }
+.um-ending-skipped { margin: 0.5rem 0 0; padding-left: 1.4rem; }
+.um-ending-skipped li { margin: 0.2rem 0; }
+
+/* ================================= Level 4: reading a date format ==== */
+/* The teaching block before Level 4's Step 1: page text on a light tint of
+ * the teal accent (like the story-so-far box), so text contrast follows the
+ * page theme. The table pairs written dates with their as.Date() formats. */
+.um-dateformats {
+  margin: 1.25rem 0; padding: 0.75rem 1.25rem 0.5rem;
+  background: rgba(42, 157, 143, 0.08);
+  border-left: 8px solid var(--um-green);
+}
+.um-dateformats h3 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+.um-dateformats p { margin: 0 0 0.6rem; }
+.um-dateformats ul { margin: 0 0 0.6rem; }
+.um-dateformats table { width: auto; margin: 0.25rem 0 0.9rem; }
+.um-dateformats :is(th, td) { padding: 0.25rem 0.75rem 0.25rem 0; vertical-align: top; }
+.um-dateformats td code { white-space: nowrap; }
+/* Quarto's dark theme gives header code a light chip; keep the header's own colors */
+.um-dateformats th code { background: transparent; color: inherit; padding: 0; }
+.um-dateformats div.sourceCode { margin: 0.25rem 0 0.6rem; }
+@media (max-width: 620px) {
+  /* The format codes never wrap, so in Presenter view the table was 16 px
+   * wider than a 400 px window and the whole page scrolled sideways. Its
+   * text grows a little less there, the last column drops its spare
+   * padding, and on a still narrower window the box scrolls, not the page. */
+  .um-dateformats { padding: 0.6rem 0.75rem 0.4rem; overflow-x: auto; }
+  .um-dateformats :is(th, td) { padding-right: 0.4rem; }
+  .um-dateformats :is(th, td):last-child { padding-right: 0; }
+  html.um-presenter .um-dateformats table { font-size: 0.88em; }
+}
+
+/* ==================================================== Teaching pictures ====
+ * Three still pictures (no animation or transition anywhere, so reduced
+ * motion needs no rule). Each keeps a plain-text equivalent; see game.js. */
+.um-flow.is-ready, .um-fanout.is-ready {
+  background: var(--um-console); color: var(--um-ink);
+  margin: 1.75rem var(--um-px); padding: 1rem 1.1rem 0.9rem;
+  box-shadow:
+    0 calc(-1 * var(--um-px)) 0 0 var(--um-ink), 0 var(--um-px) 0 0 var(--um-ink),
+    calc(-1 * var(--um-px)) 0 0 0 var(--um-ink), var(--um-px) 0 0 0 var(--um-ink),
+    0 calc(2 * var(--um-px)) 0 0 rgba(0, 0, 0, 0.35);
+}
+.um-flow-caption, .um-fanout-caption { font-family: var(--um-pixel-font); font-size: 1.3em; color: var(--um-gold); margin: 0 0 0.9rem; line-height: 1.2; }
+.um-take { margin: 0.9rem 0 0; }
+.um-take strong { color: var(--um-gold); }
+:is(.um-flow, .um-fanout) .um-take { color: var(--um-ink); }
+.um-keycompare .um-take { color: #D8E2EE; }
+/* Two classes, so Quarto's light-theme `p code:not(.sourceCode)` background
+ * never wins (amber on console-2 5.3). */
+.um-fanout .um-take code { color: var(--um-gold); background: var(--um-console-2); }
+
+/* Births bar sketch */
+.um-flow-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.um-flow-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 0.3rem 0.75rem; align-items: center; margin: 0; }
+.um-flow-year { font-family: var(--um-pixel-font); font-size: 1.45em; line-height: 1; }
+/* The navy track shows through the gaps, dividing the segments. */
+.um-flow-track { display: flex; gap: 3px; height: 3em; background: var(--um-console); border: 2px solid var(--um-ink); }
+/* A segment's width is its share of the track and nothing else: no minimum,
+ * so a narrower share is always drawn narrower. Each segment is a size
+ * container, so its label can be left out where it would not fit. */
+.um-flow-seg {
+  flex: 0 0 auto; min-width: 0; overflow: hidden; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85em; font-weight: 700; color: #1B2A41;
+  container-type: inline-size;
+}
+/* "SMM" needs about 2.4em; the legend and the order name the amber segment
+ * where the label is left out. */
+@container (max-width: 2.9em) { .um-flow-smm > .um-flow-seg-text { display: none; } }
+.um-flow-seg.um-flow-ok { flex: 1 1 0; }
+.um-flow-smm { background: #E9A23B; }
+.um-flow-ok { background: #5B9BEA; }
+.um-flow-lost { background: repeating-linear-gradient(45deg, #F0883E 0 8px, #F4EBD9 8px 12px); }
+.um-flow-seg-chip { background: #F4EBD9; color: #1B2A41; padding: 0.1em 0.45em; }
+.um-flow-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin: 1rem 0 0; padding: 0; font-size: 0.95em; }
+.um-flow-legend li { margin: 0; }
+.um-flow-swatch { display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; vertical-align: -0.12em; border: 1px solid var(--um-ink); }
+.um-flow-swatch.um-flow-lost { background: repeating-linear-gradient(45deg, #F0883E 0 4px, #F4EBD9 4px 6px); }
+@media (max-width: 600px) {
+  .um-flow-row { grid-template-columns: 1fr; }
+  .um-flow-seg-text { display: none; }    /* too narrow to read; the legend names each color */
+}
+
+/* Key comparison (inside the Record Viewer screen) */
+.um-keycompare.is-ready { margin: 0.25rem 0 0.9rem; padding-top: 0.75rem; border-top: 1px solid #5E7594; }
+.um-kc-sub { font-family: var(--um-pixel-font); font-size: 1.2em; line-height: 1.1; color: #C3CBD6; margin: 0 0 0.35rem; }
+.um-viewer-screen .um-kc-sub { color: #C3CBD6; }
+.um-kc-parts .um-kc-sub { margin-top: 1rem; }
+.um-kc-row { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 0.2rem 0.75rem; align-items: center; margin: 0.35rem 0; }
+.um-kc-who { color: #7FD6C9; font-size: 0.9em; }
+.um-kc-cells { display: flex; gap: 3px; min-width: 0; }
+.um-kc-cell {
+  box-sizing: border-box; flex: 0 1 1.7em; min-width: 0; height: 2.1em;
+  display: grid; place-items: center;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 1em;
+  color: #D8E2EE; border: 1px solid #5E7594;
+}
+/* Only this side has the character: solid, thicker, orange. The other
+ * side's empty place: a dashed box. Shape carries it, not color alone. */
+.um-kc-cell.is-only { border: 2px solid #F0883E; color: #F0883E; font-weight: 700; }
+.um-kc-cell.is-gap { border: 1px dashed #5E7594; }
+.um-kc-date { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25em 0; }
+.um-kc-chip { padding: 0.1em 0.5em; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 700; color: #1B2A41; background: #D8E2EE; }
+/* The part's letter, smaller than the digits and set off by a gap; same navy
+ * ink as the digits, so the chip ratios in the header hold for it. */
+.um-kc-letter { font-size: 0.85em; margin-right: 0.4em; }
+.um-kc-sep { padding: 0 0.15em; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: #D8E2EE; }
+.um-kc-year { background: #E9A23B; }
+.um-kc-month { background: #3DBEAE; }
+.um-kc-day { background: #5B9BEA; }
+.um-kc-key .um-kc-chip { margin-right: 0.4em; font-size: 0.85em; }
+@media (max-width: 600px) {
+  .um-kc-row { grid-template-columns: 1fr; }
+}
+
+/* One birth, two stays */
+.um-fan { display: grid; grid-template-columns: minmax(0, 1fr) 5rem minmax(0, 1fr); align-items: center; }
+.um-fan-side { display: flex; flex-direction: column; gap: 0.75rem; }
+.um-fan-mid { position: relative; align-self: stretch; min-height: 7rem; }
+.um-fan-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.um-fan-line { stroke: #5B9BEA; stroke-width: 4; }
+.um-fan-line.is-extra { stroke: #F0883E; stroke-dasharray: 8 6; }
+.um-fan-strip {
+  position: relative; display: flex; flex-direction: column; gap: 0.2rem;
+  background: #F4EBD9; color: #1B2A41;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.92em; line-height: 1.4;
+  padding: 0.5rem 0.75rem 0.5rem 1.4rem;
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.45);
+  overflow-wrap: anywhere;
+}
+.um-nb { white-space: nowrap; }          /* an ID or a date stays on one line */
+.um-fan-strip::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: #2B5EA7; }
+.um-fan-stay.is-extra::before { background: repeating-linear-gradient(45deg, #B4471A 0 5px, #F4EBD9 5px 9px); }
+.um-fan-tag { font-family: var(--um-pixel-font); font-size: 1.15em; line-height: 1; color: #5B6B80; }
+/* Filtered out: faded by color, not opacity, so the text keeps real
+ * contrast, and a label says it in words. */
+.um-fan-stay.is-off { background: #E3DCCB; color: #4A5568; box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.25); }
+.um-fan-stay.is-off .um-fan-tag { color: #4A5568; }
+.um-fan-off-label {
+  align-self: flex-start; padding: 0.15em 0.45em;
+  background: #1B2A41; color: #F4EBD9;
+  font-family: var(--bs-body-font-family, system-ui, sans-serif); font-size: 0.9em; font-weight: 700; line-height: 1.3;
+}
+.um-fanout-rows { margin-top: 1rem; overflow-x: auto; }
+.um-fanout .um-fanout-table {
+  --bs-table-bg: transparent; --bs-table-color: var(--um-ink);
+  width: 100%; margin: 0; border-collapse: collapse; color: var(--um-ink);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.9em;
+}
+.um-fanout .um-fanout-table :is(th, td) { border: 1px solid #7C93B3; padding: 0.3em 0.55em; text-align: left; background: transparent; color: var(--um-ink); box-shadow: none; }
+.um-fanout .um-fanout-table th { color: #3DBEAE; font-weight: 400; }
+.um-fanout .um-fanout-table tr.is-extra td { color: #F0883E; }
+.um-fanout-count { font-family: var(--um-pixel-font); font-size: 1.45em; line-height: 1.2; margin: 0.8rem 0 0; color: var(--um-ink); }
+.um-fanout-count b { font-weight: 400; color: #F0883E; }
+.um-fanout-count.is-fixed b { color: #3DBEAE; }
+.um-fanout-nav { margin-top: 1rem; }
+.um-fanout-nav .um-btn { font-size: 1.25rem; padding: 0.5rem 0.8rem; }
+.um-fanout-toggle[aria-pressed="true"] { box-shadow: inset 3px 3px 0 0 #A8741C; }
+.um-fanout-toggle[aria-pressed="true"]::before { content: "✓ " / ""; }   /* visible cue; the state itself is aria-pressed */
+@media (max-width: 600px) {
+  .um-fan { grid-template-columns: 1fr; gap: 0.75rem; }
+  .um-fan-mid { display: none; }
+}
