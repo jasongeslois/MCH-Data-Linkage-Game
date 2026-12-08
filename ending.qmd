@@ -90,7 +90,9 @@ clears your progress in this browser only.
 
 Every record in this game is synthetic, made by a script. The State of
 Atlantis, its agencies, hospitals and people are fictional, and none of the
-rates are real SMM estimates.
+rates are real SMM estimates. Any resemblance to real people, places or
+organizations is coincidental. (The closing picture below is the exception:
+it shows the game's authors.)
 
 ::: {.um-thanks}
 Better data, healthier mothers and babies.

@@ -16,7 +16,7 @@ project:
     - "!.venv"
 
 website:
-  page-footer: "All data, places, organizations and people in this game are fictional and synthetic."
+  page-footer: "All data, places, organizations and people in this game are fictional and synthetic. Any resemblance to real people, places or organizations is coincidental."
 
 format:
   live-html:

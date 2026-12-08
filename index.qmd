@@ -81,7 +81,8 @@ and a few R packages from their public servers.
 
 Every record in this game is synthetic, made by a script. The State of
 Atlantis, its agencies, hospitals and people are fictional, and none of the
-rates are real SMM estimates.
+rates are real SMM estimates. Any resemblance to real people, places or
+organizations is coincidental.
 
 ::: {.um-start}
 [Start Level 1 ▶](levels/level-1.qmd){.um-btn .um-start-link}
