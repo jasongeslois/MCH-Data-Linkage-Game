@@ -198,3 +198,22 @@ def test_skipped_link_lands_on_report_box(page, site_url):
         assert r["y"] >= 0 and r["y"] + r["height"] <= 720, (sel, r)
     assert box.evaluate("b => b.classList.contains('is-skipped')")
     assert page.evaluate("document.activeElement.id") == "um-report-3"
+
+
+def test_ending_thanks_picture(page, site_url):
+    """The closing picture and its line are the last content, solved or not."""
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.goto(site_url + ENDING)
+    art = page.locator(".um-thanks .um-thanks-art .um-sprite")
+    art.wait_for()
+    assert art.get_attribute("viewBox") == "0 0 216 132"
+    assert art.get_attribute("aria-label").startswith("Thank you!")
+    box = art.bounding_box()
+    assert abs(box["width"] / box["height"] - 216 / 132) < 0.02 and box["width"] <= 648
+    lines = [t.strip() for t in page.locator(".um-thanks p").all_inner_texts()]
+    assert lines == ["Better data, healthier mothers and babies.", "Created by Jason Geslois",
+                     "MCH R User Group co-leads: Dawn Amos and Jason Geslois"]
+    # After "About the data", before the previous / next row
+    assert page.evaluate("""() => { const t = document.querySelector('.um-thanks'),
+        n = document.querySelector('.um-prevnext');
+        return !!(t.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING); }""")

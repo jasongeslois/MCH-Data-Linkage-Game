@@ -746,6 +746,14 @@ body.quarto-dark .um-banner .um-sprite { outline: 2px solid var(--um-portrait-bg
 .um-title-h { font-family: var(--um-pixel-font); font-size: clamp(2.1rem, 6vw, 3.6rem); font-weight: 400; line-height: 1.1; margin: 0.5rem 0; }
 .um-title-sub { font-size: 1.1rem; margin: 0; }
 
+/* ====================================================== Closing picture ==== */
+.um-thanks.is-ready { text-align: center; margin: 2.5rem 0 2rem; }
+.um-thanks-art { display: flex; justify-content: center; margin-bottom: 0.75rem; }
+.um-thanks-art .um-sprite { width: min(100%, 648px); height: auto; aspect-ratio: 18 / 11; }
+.um-thanks-art .um-sprite-missing { background: #1B2A41; }
+.um-thanks p { margin: 0.2rem 0 0; }
+.um-thanks p:first-of-type { font-family: var(--um-pixel-font); font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1.15; margin: 0 0 0.9rem; }
+
 /* ===================================================== Reduced motion ==== */
 html.um-reduce-motion :is(.um-linkage, .um-badge-dialog, .um-board, .um-viewer) *,
 html.um-reduce-motion :is(.um-badge-art, .alert.exercise-grade) {

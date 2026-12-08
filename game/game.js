@@ -1582,6 +1582,16 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Closing picture (the last thing on the ending page)
+  // ---------------------------------------------------------------------------
+  function initThanks(box) {
+    box.prepend(el("div", { class: "um-thanks-art" }, [
+      sprite("thanks_photo", attr(box, "alt") || artAlt("thanks_photo") || "Thank you!", 3)
+    ]));
+    box.classList.add("is-ready");
+  }
+
+  // ---------------------------------------------------------------------------
   // Level banner
   // ---------------------------------------------------------------------------
   // Decorative: the level title already says which level this is.
@@ -1837,6 +1847,7 @@
     document.querySelectorAll(".um-report").forEach(initReport);   // before dialogues: hides on-solve scenes
     document.querySelectorAll(".um-dialogue").forEach(initDialogue);
     document.querySelectorAll(".um-title").forEach(initTitle);
+    document.querySelectorAll(".um-thanks").forEach(initThanks);
     document.querySelectorAll(".um-banner").forEach(initBanner);
     document.querySelectorAll(".um-viewer").forEach(initViewer);
     document.querySelectorAll(".um-linkage").forEach(initLinkage);

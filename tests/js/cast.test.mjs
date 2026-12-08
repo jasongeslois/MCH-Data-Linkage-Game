@@ -50,7 +50,7 @@ test("all six badges and the fallback are drawn", () => {
   assert.ok(badges.includes("badge_generic"));
 });
 
-for (const name of [...badges, "sarah_photo", "title_art"]) {
+for (const name of [...badges, "sarah_photo", "title_art", "thanks_photo"]) {
   test(`${name} has alt text`, () => {
     assert.equal(typeof artAlt[name], "string");
     assert.ok(artAlt[name].length > 20, artAlt[name]);

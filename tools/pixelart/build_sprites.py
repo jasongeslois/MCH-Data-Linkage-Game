@@ -32,6 +32,7 @@ NAMES = [
     *art.BANNERS,
     'title_art',
     'map_atlantis',
+    'thanks_photo',
 ]
 # Letters, then punctuation that needs no escaping in a JS string. No digits
 # (they are run lengths) and no '.' (transparent).

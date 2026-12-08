@@ -11,6 +11,19 @@
 # terminal.
 #
 # Rscript launch.R --no-browser   builds and serves without opening a browser
+#
+# ---- Don't have the game on this computer yet? ------------------------------
+# The game is shared in the MCH R User Group repository on GitHub, inside the
+# folder for its meeting. Paste these four lines into the R console (RStudio,
+# Positron or plain R). They download the repository into your home folder,
+# find this file in it and run it:
+#
+#   zip <- tempfile(fileext = ".zip")
+#   download.file("https://github.com/Dawn-Amos/MCH-R-User-Group/archive/refs/heads/main.zip", zip, mode = "wb")
+#   unzip(zip, exdir = path.expand("~/MCH-R-User-Group"))
+#   source(list.files(path.expand("~/MCH-R-User-Group"), pattern = "^launch[.]R$", recursive = TRUE, full.names = TRUE)[1])
+#
+# To play again later, run only the last line.
 
 local({
   GRACE_SECONDS <- 6   # how long to wait after the last game tab closes

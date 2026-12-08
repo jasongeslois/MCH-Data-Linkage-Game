@@ -1,11 +1,15 @@
 # The Unmatched: An Atlantis Data Linkage Case
 
-An R learning game about Title V maternal health data. A birth-to-hospital
+An R learning game about maternal health data. A birth-to-hospital
 record linkage in the fictional State of Atlantis has broken, and the player
 works through short R exercises (using `dplyr` and `stringr`) to find out why
 records are going unmatched. R runs in the browser through
 [webR](https://docs.r-wasm.org/webr/latest/), so there is nothing to install
 for players.
+
+![The title page: a pixel-art harbor town at night under two record cards joined by a broken chain, with the title "The Unmatched: An Atlantis Data Linkage Case"](screenshots/title.png)
+
+![Level 1: a case briefing, then Brian Walker from Communications announces that severe maternal morbidity dropped by half](screenshots/level-1.png)
 
 The game is a [Quarto](https://quarto.org) site built with the
 [quarto-live](https://github.com/r-wasm/quarto-live) extension (MIT license).
@@ -23,6 +27,17 @@ terminal, `Rscript launch.R` does the same.
 Close the game's browser tab when you're done: the launcher notices and
 stops by itself a few seconds later. You can also press **Stop** in the
 console, or Ctrl+C in a terminal.
+
+If you don't have the folder yet, paste these four lines into the R console.
+They download the MCH R User Group repository into your home folder, find
+`launch.R` in it and run it (to play again later, run only the last line):
+
+```r
+zip <- tempfile(fileext = ".zip")
+download.file("https://github.com/Dawn-Amos/MCH-R-User-Group/archive/refs/heads/main.zip", zip, mode = "wb")
+unzip(zip, exdir = path.expand("~/MCH-R-User-Group"))
+source(list.files(path.expand("~/MCH-R-User-Group"), pattern = "^launch[.]R$", recursive = TRUE, full.names = TRUE)[1])
+```
 
 You need R with the `knitr`, `rmarkdown` and `httpuv` packages, and Quarto
 1.4 or newer (RStudio and Positron come with it). The script says so

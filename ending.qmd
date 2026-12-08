@@ -92,6 +92,14 @@ Every record in this game is synthetic, made by a script. The State of
 Atlantis, its agencies, hospitals and people are fictional, and none of the
 rates are real SMM estimates.
 
+::: {.um-thanks}
+Better data, healthier mothers and babies.
+
+Created by Jason Geslois
+
+MCH R User Group co-leads: Dawn Amos and Jason Geslois
+:::
+
 ::: {.um-prevnext}
 - Previous: [Level 5: Report to the Director](levels/level-5.qmd){.um-pn-prev}
 :::

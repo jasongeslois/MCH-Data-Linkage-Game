@@ -35,6 +35,8 @@ def expected_size(name):
         return (256, 96)
     if name == "map_atlantis":
         return (256, 160)
+    if name == "thanks_photo":
+        return (216, 132)
     if name.startswith("banner_"):
         return (256, 64)
     if name.startswith("badge_"):
@@ -50,7 +52,8 @@ def built():
 
 
 def test_names_cover_all_art():
-    want = {*PORTRAITS, "sarah_photo", *art.BADGES, "badge_generic", *art.BANNERS, "title_art", "map_atlantis"}
+    want = {*PORTRAITS, "sarah_photo", *art.BADGES, "badge_generic", *art.BANNERS, "title_art", "map_atlantis",
+            "thanks_photo"}
     assert want == set(build_sprites.NAMES)
 
 

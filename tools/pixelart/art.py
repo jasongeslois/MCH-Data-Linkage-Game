@@ -8,6 +8,7 @@ build and preview scripts can look any sprite up by name:
   art_scenes.py     level banners 256x64, the Level 2 map 256x160
                     (and flat-painting helpers)
   art_title.py      the title scene 256x96
+  art_thanks.py     the closing picture 216x132
   (face_kit.py holds the eyes, brows and mouths all portraits share)
 
 Each mood changes only the brows, eyes, mouth and cheeks, inside FACE_BOX
@@ -30,6 +31,7 @@ from art_scenes import (  # noqa: F401
     map_atlantis,
 )
 from art_title import title_art  # noqa: F401
+from art_thanks import thanks_photo  # noqa: F401
 
 CHARACTERS = {
     'linda': ['linda_neutral', 'linda_skeptical', 'linda_approving'],

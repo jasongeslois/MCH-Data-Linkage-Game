@@ -15,7 +15,7 @@ window.UM_THEORIES = [
 ];
 
 /* Alt text for the art outside the dialogue: the pinned photo, the title
- * scene and the badges. Keys are sprite names. In the badge dialog the badge
+ * scene, the closing picture and the badges. Keys are sprite names. In the badge dialog the badge
  * art stays decorative (the dialog heading names it); the badge alt text is
  * for places that show a badge without its name. Level banners are always
  * decorative and have no alt text. */
@@ -24,6 +24,8 @@ window.UM_ART_ALT = {
   title_art: "A harbor town at night: a hospital, a columned bureau building, small houses, a " +
     "lighthouse and a sailboat. Above the town, two record cards reach toward each other, " +
     "and the chain between them is broken at its middle link.",
+  thanks_photo: "Thank you! A photo print taped to the board: Dawn Amos and Jason Geslois side by side, " +
+    "smiling, each with both fists raised in the air.",
   badge_join_inspector: "Join Inspector badge: a magnifying glass over two linked records, on a gold medal",
   badge_leftover_hunter: "Leftover Hunter badge: a funnel with a few records left over beneath it, on a gold medal",
   badge_key_reader: "Key Reader badge: a gold key above a calendar, on a gold medal",
