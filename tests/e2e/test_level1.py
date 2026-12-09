@@ -365,7 +365,7 @@ def test_level1_briefing_first(page, site_url):
     }""")
     assert page.evaluate("document.querySelector('.um-banner').nextElementSibling.matches('.um-briefing')")
     text = brief.text_content()
-    for phrase in ("serious, unexpected complications", "per 10,000 hospital births", "PRAMS"):
+    for phrase in ("serious, unexpected complications", "per 10,000 hospital births", "Atlantis Postpartum Survey"):
         assert phrase in text, phrase
     # The two-box picture has a text alternative
     pic = brief.locator(".um-linkpic")

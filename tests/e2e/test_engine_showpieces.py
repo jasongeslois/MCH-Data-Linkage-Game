@@ -200,7 +200,7 @@ def test_title_block(page, base_url):
     page.goto(base_url + FIXTURE)
     t = page.locator("#title")
     assert t.locator("h1").inner_text() == "THE UNMATCHED: An Atlantis Data Linkage Case"
-    assert t.locator("p").first.inner_text() == "An R learning game about Title V maternal health data"
+    assert t.locator("p").first.inner_text() == "An R learning game about maternal health data"
     assert t.locator(".um-title-art [role=img]").count() == 1
     assert "broken" in t.locator(".um-title-art [role=img]").get_attribute("aria-label")
 

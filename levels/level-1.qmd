@@ -65,9 +65,9 @@ Counting hospital births, as this game does, is close but not the same.)
 can't show SMM, so it counts as "no SMM." Fewer matches mean a lower rate
 on paper.
 
-**If you work with PRAMS:** it's the same idea as linking PRAMS responses
-back to the birth certificate. If the link fails, you lose what you know
-about that mother.
+**If you work with survey data:** it's the same idea as linking the
+Atlantis Postpartum Survey back to the birth certificate. If the link
+fails, you lose what you know about that mother.
 
 ::: {.callout-note .um-glossary collapse="true" icon="false"}
 ## Terms used in this game

@@ -7,7 +7,7 @@ def test_index(page, site_url):
     page.goto(site_url + "/index.html")
     h1 = page.locator("h1.um-title-h")
     assert h1.inner_text().strip() == "THE UNMATCHED: An Atlantis Data Linkage Case"
-    assert "An R learning game about Title V maternal health data" in page.locator(".um-title").inner_text()
+    assert "An R learning game about maternal health data" in page.locator(".um-title").inner_text()
     assert FOOTER in page.locator("footer").inner_text()
 
     start = page.get_by_role("link", name="Start Level 1")

@@ -5,7 +5,7 @@ pagetitle: "THE UNMATCHED: An Atlantis Data Linkage Case"
 ::: {.um-title}
 # THE UNMATCHED: An Atlantis Data Linkage Case {.unnumbered .unlisted}
 
-An R learning game about Title V maternal health data
+An R learning game about maternal health data
 :::
 
 ::: {.um-menubar}
@@ -16,8 +16,8 @@ An R learning game about Title V maternal health data
 ## The case {.unnumbered}
 
 You are an analyst at the Atlantis Bureau of Family Health. The state's
-Title V five-year needs assessment is due in three weeks, and severe
-maternal morbidity (SMM) is one of the measures in it.
+five-year maternal and child health needs assessment is due in three
+weeks, and severe maternal morbidity (SMM) is one of the measures in it.
 
 The bureau gets its SMM rate by linking the Atlantis Birth Registry to the
 Atlantis Hospital Discharge System (AHDS). This year's run shows the 2025

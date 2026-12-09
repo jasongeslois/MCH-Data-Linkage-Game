@@ -32,7 +32,7 @@ def mirror_pts(pts, cx=48):
 
 
 # ---------------------------------------------------------------------------
-# Dr. Linda Jackson, Title V Director
+# Dr. Linda Jackson, MCH Director
 # ---------------------------------------------------------------------------
 LINDA = {
     'neutral':   dict(brows=dict(arch=1.4), eyes=dict(open=1.0), mouth=dict(cl=-0.6)),

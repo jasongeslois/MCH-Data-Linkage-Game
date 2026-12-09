@@ -5,13 +5,13 @@
  * answer (both are existing moods). */
 window.UM_CAST = {
   linda: {
-    name: "Dr. Linda Jackson", role: "Title V Director",
+    name: "Dr. Linda Jackson", role: "MCH Director",
     sprites: { neutral: "linda_neutral", skeptical: "linda_skeptical", approving: "linda_approving" },
     ask: { doubt: "skeptical", approve: "approving" },
     alt: {
-      neutral: "Dr. Linda Jackson, Title V Director, looking neutral and attentive",
-      skeptical: "Dr. Linda Jackson, Title V Director, looking skeptical, one eyebrow raised",
-      approving: "Dr. Linda Jackson, Title V Director, smiling with approval"
+      neutral: "Dr. Linda Jackson, MCH Director, looking neutral and attentive",
+      skeptical: "Dr. Linda Jackson, MCH Director, looking skeptical, one eyebrow raised",
+      approving: "Dr. Linda Jackson, MCH Director, smiling with approval"
     }
   },
   robert: {
