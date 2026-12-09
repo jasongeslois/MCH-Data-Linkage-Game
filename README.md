@@ -33,8 +33,8 @@ install.packages(c("knitr", "rmarkdown", "httpuv"))
 
 **Then paste these lines into the R console.** They download the MCH R
 User Group repository (about 35 MB) into a folder called
-`MCH-R-User-Group` in your home folder, find the game in it, build it and
-open it in your browser:
+`MCH-R-User-Group` in your home folder, find the game in it (in the
+`26.12_Data Linkage Game` folder), build it and open it in your browser:
 
 ```r
 options(timeout = 600)   # allow up to 10 minutes for the download
