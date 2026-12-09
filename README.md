@@ -19,31 +19,46 @@ The game is a [Quarto](https://quarto.org) site built with the
 > resemblance to real people, places or organizations is coincidental. (The
 > thank-you picture at the end of the game shows its two authors.)
 
-## Run it on your computer
+## Play it on your computer
 
-Open this folder in RStudio or Positron and open `launch.R`. Select
-everything in it (Ctrl+A, or Cmd+A on a Mac) and press **Run**, or click
-**Source**. It builds the site and opens the game in your browser. From a
-terminal, `Rscript launch.R` does the same.
+No GitHub account is needed. You need R, plus RStudio or Positron (both
+come with Quarto, which builds the game). With plain R, install
+[Quarto](https://quarto.org/docs/get-started/) too.
 
-Close the game's browser tab when you're done: the launcher notices and
-stops by itself a few seconds later. You can also press **Stop** in the
-console, or Ctrl+C in a terminal.
-
-If you don't have the folder yet, paste these four lines into the R console.
-They download the MCH R User Group repository into your home folder, find
-`launch.R` in it and run it (to play again later, run only the last line):
+**First time only**, install three R packages:
 
 ```r
+install.packages(c("knitr", "rmarkdown", "httpuv"))
+```
+
+**Then paste these lines into the R console.** They download the MCH R
+User Group repository (about 35 MB) into a folder called
+`MCH-R-User-Group` in your home folder, find the game in it, build it and
+open it in your browser:
+
+```r
+options(timeout = 600)   # allow up to 10 minutes for the download
 zip <- tempfile(fileext = ".zip")
 download.file("https://github.com/Dawn-Amos/MCH-R-User-Group/archive/refs/heads/main.zip", zip, mode = "wb")
 unzip(zip, exdir = path.expand("~/MCH-R-User-Group"))
-source(list.files(path.expand("~/MCH-R-User-Group"), pattern = "^launch[.]R$", recursive = TRUE, full.names = TRUE)[1])
+games <- list.files(path.expand("~/MCH-R-User-Group"), pattern = "^launch[.]R$", recursive = TRUE, full.names = TRUE)
+source(games[file.exists(file.path(dirname(games), "game", "game.js"))][1])
 ```
 
-You need R with the `knitr`, `rmarkdown` and `httpuv` packages, and Quarto
-1.4 or newer (RStudio and Positron come with it). The script says so
-plainly if anything is missing. The game is served to this computer only.
+The first build takes a minute or so. When you're done, close the game's
+browser tab: the launcher notices and stops by itself a few seconds later.
+You can also press **Stop** (or Esc) in the console.
+
+**To play again later**, run only the last two lines. To get a newer
+version, run all of them again.
+
+### If you already have the folder
+
+Open `launch.R` from the game folder in RStudio or Positron, select
+everything in it (Ctrl+A, or Cmd+A on a Mac) and press **Run**, or click
+**Source**. From a terminal, `Rscript launch.R` does the same. The script
+says plainly if anything (Quarto or a package) is missing. The game is
+served to this computer only.
 
 ## Levels
 

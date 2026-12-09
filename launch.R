@@ -14,16 +14,22 @@
 #
 # ---- Don't have the game on this computer yet? ------------------------------
 # The game is shared in the MCH R User Group repository on GitHub, inside the
-# folder for its meeting. Paste these four lines into the R console (RStudio,
-# Positron or plain R). They download the repository into your home folder,
-# find this file in it and run it:
+# folder for its meeting. No GitHub account is needed. First time only:
 #
+#   install.packages(c("knitr", "rmarkdown", "httpuv"))
+#
+# Then paste these lines into the R console (RStudio, Positron or plain R).
+# They download the repository (about 35 MB) into your home folder, find this
+# file in it and run it:
+#
+#   options(timeout = 600)   # allow up to 10 minutes for the download
 #   zip <- tempfile(fileext = ".zip")
 #   download.file("https://github.com/Dawn-Amos/MCH-R-User-Group/archive/refs/heads/main.zip", zip, mode = "wb")
 #   unzip(zip, exdir = path.expand("~/MCH-R-User-Group"))
-#   source(list.files(path.expand("~/MCH-R-User-Group"), pattern = "^launch[.]R$", recursive = TRUE, full.names = TRUE)[1])
+#   games <- list.files(path.expand("~/MCH-R-User-Group"), pattern = "^launch[.]R$", recursive = TRUE, full.names = TRUE)
+#   source(games[file.exists(file.path(dirname(games), "game", "game.js"))][1])
 #
-# To play again later, run only the last line.
+# To play again later, run only the last two lines.
 
 local({
   GRACE_SECONDS <- 6   # how long to wait after the last game tab closes
