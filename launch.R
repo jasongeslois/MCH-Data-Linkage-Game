@@ -117,7 +117,8 @@ local({
     stop("Quarto stopped with an error (status ", status, "). ",
          "The messages above say why.", call. = FALSE)
   }
-  site <- normalizePath(file.path(root, "_site"))
+  # Forward slashes everywhere, so the path check below also works on Windows
+  site <- normalizePath(file.path(root, "_site"), winslash = "/")
 
   # ---- Serve it, and watch for the browser ----------------------------------
   # Each page the launcher serves gets one extra line that keeps a small
@@ -157,8 +158,8 @@ local({
       file <- file.path(site, path)
       if (dir.exists(file)) file <- file.path(file, "index.html")
       if (!file.exists(file)) return(not_found())
-      file <- normalizePath(file)
-      inside <- startsWith(file, paste0(site, .Platform$file.sep))
+      file <- normalizePath(file, winslash = "/")
+      inside <- startsWith(tolower(file), tolower(paste0(site, "/")))
       if (!inside) return(not_found())
       ext <- tolower(tools::file_ext(file))
       type <- if (ext %in% names(types)) types[[ext]] else "application/octet-stream"
