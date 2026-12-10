@@ -211,8 +211,12 @@ def test_ending_thanks_picture(page, site_url):
     box = art.bounding_box()
     assert abs(box["width"] / box["height"] - 216 / 132) < 0.02 and box["width"] <= 648
     lines = [t.strip() for t in page.locator(".um-thanks p").all_inner_texts()]
-    assert lines == ["Better data, healthier mothers and babies.", "Created by Jason Geslois",
-                     "MCH R User Group co-leads: Dawn Amos and Jason Geslois"]
+    assert lines == ["Better data, healthier mothers and babies.",
+                     "MCH R User Group co-leads: Dawn Amos and Jason Geslois",
+                     "Game created by Jason Geslois, with assistance from Claude, an AI assistant by Anthropic"]
+    # Tagline, then the picture, then the credit lines
+    assert page.evaluate("""() => [...document.querySelector('.um-thanks').children]
+        .map(n => n.tagName === 'P' ? 'p' : n.className)""") == ["p", "um-thanks-art", "p", "p"]
     # After "About the data", before the previous / next row
     assert page.evaluate("""() => { const t = document.querySelector('.um-thanks'),
         n = document.querySelector('.um-prevnext');

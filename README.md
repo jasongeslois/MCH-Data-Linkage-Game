@@ -17,7 +17,7 @@ The game is a [Quarto](https://quarto.org) site built with the
 > **All data, places, organizations and people in this game are fictional and
 > synthetic.** No real records, persons or agencies are used anywhere. Any
 > resemblance to real people, places or organizations is coincidental. (The
-> thank-you picture at the end of the game shows its two authors.)
+> thank-you picture at the end of the game is the exception.)
 
 ## Play it on your computer
 

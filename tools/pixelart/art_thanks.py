@@ -1,5 +1,5 @@
 """The closing picture 216x132 (`thanks_photo`): a taped photo print of the
-game's two authors, fists raised, over the words THANK YOU!
+MCH R User Group co-leads, fists raised, over the words THANK YOU!
 
 The two figures are drawn 96x96 with the same face kit as the cast, then
 placed side by side on the print.

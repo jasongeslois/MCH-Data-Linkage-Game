@@ -1584,10 +1584,13 @@
   // ---------------------------------------------------------------------------
   // Closing picture (the last thing on the ending page)
   // ---------------------------------------------------------------------------
+  // The tagline comes first, then the picture, then the credit lines.
   function initThanks(box) {
-    box.prepend(el("div", { class: "um-thanks-art" }, [
+    const art = el("div", { class: "um-thanks-art" }, [
       sprite("thanks_photo", attr(box, "alt") || artAlt("thanks_photo") || "Thank you!", 3)
-    ]));
+    ]);
+    const tagline = box.querySelector("p");
+    if (tagline) tagline.after(art); else box.prepend(art);
     box.classList.add("is-ready");
   }
 
