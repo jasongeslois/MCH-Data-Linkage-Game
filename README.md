@@ -338,30 +338,6 @@ gold **Next** button still appears after a solve or a skip. Opening a level
 or the ending early shows no answers: each page only shows what has been
 solved in that browser.
 
-### Run of show
-
-A guide for a live session of about 45 minutes, not a fixed plan:
-
-| Time | Part |
-|---|---|
-| 5 min | Title page and story setup. Ask everyone to open Level 1 now, so webR loads while you talk. |
-| 12 min | Level 1: Recreate the Number |
-| 12 min | Level 2: Who Didn't Match? |
-| 10 min | Level 3: Inspect the Keys |
-| 3–5 min | Wrap-up, and a pointer to Levels 4 and 5 as take-home |
-
-### Before the talk
-
-- **"Can you load this?" check.** A few days before, send attendees the
-  link to Level 1 and ask them to open it and press **Run Code** in Step 1.
-  If a table appears, their browser and network can run the game. Ask
-  anyone who sees an error, or a cell that never finishes loading, to say
-  so before the session.
-- **Fallback on your own screen.** Keep screenshots of each step open
-  locally, so the talk can go on if webR won't load on the day.
-- **Dry run.** Hold one on the real setup (the presenting PC, network and
-  call software) about a week before.
-
 ### If webR is blocked on company networks
 
 The game downloads webR and the `dplyr` and `stringr` packages (plus
@@ -371,8 +347,7 @@ the packages can be served from the site itself instead:
 put a copy of the webR release files and a package repository inside the
 site, then point each page's front matter at them with quarto-live's
 `webr: engine-url:` and `webr: repos:` options (relative paths, so they
-work on GitHub Pages under any repo name). Test this on a company PC before
-relying on it. It is not set up yet.
+work on GitHub Pages under any repo name).
 
 ## Deploy to GitHub Pages
 
@@ -409,9 +384,6 @@ from a test-only copy in `tests/vendor/axe-core/` (Mozilla Public License
 `_dev/forbidden-terms.txt`. It exits 0 when no shipped file contains a term
 (or prints a SKIP note when that file is absent), and otherwise lists each
 offending `file:line`.
-
-Before publishing, run `quarto render` and then `check_no_plaintext.py` on
-`game levels _site`, so no answer appears in plain text in what you ship.
 
 ## Credits
 
