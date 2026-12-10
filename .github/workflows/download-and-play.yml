@@ -70,7 +70,7 @@ jobs:
       - name: Play, started with source() as the README's download lines do
         run: python checks/.github/check_download.py "${{ env.GAME }}" source
 
-      - name: Play all five levels (Linux only, it takes several minutes)
-        if: runner.os == 'Linux'
+      - name: Play all five levels (Windows and Linux, it takes several minutes)
+        if: runner.os != 'macOS'
         working-directory: ${{ env.GAME }}
         run: python -m pytest tests/e2e/test_full_playthrough.py -v
