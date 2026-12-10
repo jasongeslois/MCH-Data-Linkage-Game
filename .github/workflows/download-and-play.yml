@@ -1,0 +1,76 @@
+# Play-test the game on fresh Windows, Mac and Linux computers, the way a new
+# user gets it: install R, Quarto and the three packages the README names,
+# download the repository ZIP, unzip it into a folder with a space in its name,
+# run launch.R, and play the start of Level 1 in a real browser.
+# Runs only when started by hand (Actions tab, or: gh workflow run download-and-play.yml).
+# This folder is left out of the ZIP and of copies made with git archive.
+name: Download and play
+
+on:
+  workflow_dispatch:
+
+jobs:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - name: Get the check script (the game itself comes from the ZIP below)
+        uses: actions/checkout@v4
+        with:
+          path: checks
+          sparse-checkout: .github
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: First-time step from the README
+        run: Rscript -e 'install.packages(c("knitr", "rmarkdown", "httpuv"))'
+
+      - name: Download the ZIP and unzip it with R
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          import os, subprocess, urllib.request
+          tmp = os.environ["RUNNER_TEMP"]
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{os.environ['REPO']}/zipball/{os.environ['SHA']}",
+              headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
+          zip_path = os.path.join(tmp, "game.zip").replace("\\", "/")
+          with urllib.request.urlopen(req) as r, open(zip_path, "wb") as f:
+              f.write(r.read())
+          print("ZIP size:", os.path.getsize(zip_path) // 1024, "KB")
+          dest = os.path.join(tmp, "My Downloads").replace("\\", "/")
+          subprocess.run(["Rscript", "-e", f'unzip("{zip_path}", exdir = "{dest}")'], check=True)
+          launch = [os.path.join(d, "launch.R") for d, _, fs in os.walk(dest) if "launch.R" in fs]
+          assert len(launch) == 1, launch
+          print("Game folder:", os.path.dirname(launch[0]))
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write("GAME=" + os.path.dirname(launch[0]) + "\n")
+
+      - name: Install a browser for the test
+        run: |
+          pip install playwright pytest
+          python -m playwright install --with-deps chromium
+
+      - name: Play, started with Rscript launch.R
+        run: python checks/.github/check_download.py "${{ env.GAME }}" rscript
+
+      - name: Play, started with source() as the README's download lines do
+        run: python checks/.github/check_download.py "${{ env.GAME }}" source
+
+      - name: Play all five levels (Linux only, it takes several minutes)
+        if: runner.os == 'Linux'
+        working-directory: ${{ env.GAME }}
+        run: python -m pytest tests/e2e/test_full_playthrough.py -v
