@@ -1,2 +1,21 @@
+# Packaging (already here)
 .github export-ignore
 .gitattributes export-ignore
+
+# Language bar: GitHub Linguist rules
+# Third-party code copied in (Quarto live/webR extension, axe-core)
+_extensions/** linguist-vendored
+tests/vendor/** linguist-vendored
+
+# Built by scripts in tools/; also collapsed in diffs
+game/sprites.js linguist-generated
+game/answers.js linguist-generated
+
+# Our own test and build tooling: real code, but not what the game is
+tests/** linguist-detectable=false
+tools/** linguist-detectable=false
+# ...except the R tests, which belong in the R count
+tests/testthat/** linguist-detectable
+
+# Count the level pages (R lessons in Quarto) as R Markdown
+*.qmd linguist-language=RMarkdown linguist-detectable
